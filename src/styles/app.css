@@ -1,0 +1,76 @@
+@import '@fontsource-variable/readex-pro';
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Petrol and apricot. Petrol speaks by day, apricot by night. */
+:root {
+  --font: 'Readex Pro Variable', system-ui, sans-serif;
+  --petrol: 15 69 85;
+  --apricot: 255 176 102;
+  --background: 180 26% 96%;
+  --foreground: 193 60% 11%;
+  --primary: 194 70% 20%;
+  --primary-foreground: 170 40% 97%;
+  --muted-foreground: 193 16% 37%;
+  --border: 190 20% 85%;
+  --ink: 10 58 72;
+  --danger: 188 34 58;
+  --sheet: 255 255 255;
+  --dock: 15 69 85;
+  --avatar: 255 209 166;
+  --avatar-ink: 15 69 85;
+  --neon-rgb: 255 176 102;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --header-offset: var(--safe-top);
+  color-scheme: light;
+}
+.dark, .on-dark {
+  --foreground: 178 22% 93%;
+  --primary: 29 100% 70%;
+  --primary-foreground: 194 70% 12%;
+  --muted-foreground: 190 14% 66%;
+  --border: 194 30% 18%;
+  --ink: 208 238 243;
+  --danger: 255 143 152;
+  --avatar: 28 84 100;
+  --avatar-ink: 255 214 175;
+  color-scheme: dark;
+}
+.dark { --background: 196 43% 7%; --sheet: 15 33 40; --dock: 21 48 58; }
+
+* { border-color: hsl(var(--border)); }
+html { overscroll-behavior: none; -webkit-text-size-adjust: 100%; scrollbar-color: rgb(var(--ink) / .3) transparent; }
+body { margin: 0; background: hsl(var(--background)); color: hsl(var(--foreground)); font-family: var(--font); font-feature-settings: 'ss01'; -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; overscroll-behavior: none; }
+#root { min-height: 100dvh; }
+button, input, textarea { font-family: inherit; }
+:focus-visible { outline: 2px solid hsl(var(--primary)); outline-offset: 2px; }
+input:focus-visible, textarea:focus-visible, [role=dialog]:focus-visible { outline: none; }
+::selection { background: rgb(var(--apricot) / .45); }
+/* Readex Pro ends at 700; let its heavy weight stand for the shared pages' black. */
+.font-black { font-weight: 700; }
+b, strong { font-weight: 600; }
+
+/* One column of places beside every page on a computer. */
+.zc-rail { display: none; }
+@media (min-width: 768px) {
+  .zc-rail { display: flex; }
+  .social-screen { inset-inline-start: 92px !important; }
+  .zord-sheet { width: min(100% - 3rem, 34rem); margin: auto; border-radius: 28px; border: 1px solid rgb(var(--ink) / .1); }
+}
+
+/* Their words sit on paper, mine on petrol; both lean toward their speaker. */
+.social-chat { background: rgb(var(--ink) / .045); }
+.social-chat > header { background: hsl(var(--background)); }
+.social-chat > header ~ div ~ div, .social-chat > header ~ div ~ p { background: hsl(var(--background)); }
+.social-bubble { border-radius: 22px 22px 22px 22px; border-end-start-radius: 4px; background: rgb(var(--sheet)); }
+.social-bubble.is-mine { border-radius: 22px; border-end-end-radius: 4px; }
+.social-bubble.is-joined { border-start-start-radius: 10px; }
+.social-bubble.is-mine.is-joined { border-start-start-radius: 22px; border-start-end-radius: 10px; }
+.dark .social-bubble:not(.is-mine) { background: rgb(var(--ink) / .13); }
+.social-quote { background: rgb(var(--ink) / .09); }
+.is-mine .social-quote { background: rgb(255 255 255 / .16); }
+.dark .is-mine .social-quote { background: rgb(0 0 0 / .12); }
+.social-time { opacity: .82; }
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }
