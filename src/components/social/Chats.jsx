@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 import { at } from '@/lib/social/base';
 import { Link } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import { MessageCircle, UserPlus, Users } from 'lucide-react';
 import * as api from '@/lib/social/api';
 import { useLive } from '@/lib/social/live';
@@ -11,6 +12,7 @@ import { Avatar, Busy, Empty, Failed, solid, useText } from './ui';
 
 // The list outlives the page, so coming back shows it at once.
 let list = null;
+let entered = false; // rows walk in once, not on every visit
 const subs = new Set();
 const setList = (next) => { list = next; subs.forEach((f) => f()); };
 export const useChats = () => useSyncExternalStore((f) => { subs.add(f); return () => subs.delete(f); }, () => list);
@@ -33,6 +35,8 @@ export default function Chats({ active }) {
   const [failed, setFailed] = useState(false);
   const load = useCallback(() => { loadChats().then(() => setFailed(false), () => setFailed(true)); }, []);
   useEffect(load, [load]);
+  const first = !entered;
+  useEffect(() => { if (chats) entered = true; }, [chats]);
   useLive('message', load); useLive('unsent', load); useLive('chat', load); useLive('read_self', load); useLive('resync', load);
   useEffect(() => { const t = setInterval(() => { if (document.visibilityState === 'visible') load(); }, 60000); return () => clearInterval(t); }, [load]);
   if (!chats) return failed ? <Failed onRetry={load} /> : <Busy />;
@@ -45,8 +49,8 @@ export default function Chats({ active }) {
   }
   const asks = chats.filter((c) => c.status === 'request' && !c.mine);
   const rest = chats.filter((c) => !asks.includes(c));
-  const row = (c) => (
-    <li key={c.id}>
+  const row = (c, i) => (
+    <motion.li key={c.id} layout="position" initial={first ? { opacity: 0, y: 22 } : false} animate={{ opacity: 1, y: 0 }} transition={{ type: 'spring', stiffness: 380, damping: 34, delay: first ? Math.min(i, 9) * 0.035 : 0 }}>
       <Link to={at(`/chat/${c.id}`)} replace={!!active} aria-current={active === c.id ? 'page' : undefined} className={`flex min-h-[72px] items-center gap-3 rounded-2xl px-2 py-2 ${active === c.id ? 'bg-ink/[0.1]' : 'hover:bg-ink/[0.05] active:bg-ink/[0.08]'}`}>
         <Avatar person={c.other} size={52} online={c.online} />
         <span className="min-w-0 flex-1">
@@ -56,11 +60,11 @@ export default function Chats({ active }) {
           </span>
           <span className="mt-0.5 flex items-center gap-2">
             <span dir="auto" className={`min-w-0 flex-1 truncate text-start text-[13px] ${c.unread ? 'font-bold text-foreground' : 'text-muted-foreground'}`}>{lastLine(c.last, c.last?.sender_id === me?.user_id, L)}</span>
-            {c.unread > 0 && <span aria-label={L(`${c.unread} غير مقروءة`, `${c.unread} unread`)} className="grid h-[21px] min-w-[21px] place-items-center rounded-full bg-primary px-1.5 text-[11.5px] font-black text-primary-foreground">{c.unread > 99 ? '99+' : c.unread}</span>}
+            {c.unread > 0 && <span key={c.unread} aria-label={L(`${c.unread} غير مقروءة`, `${c.unread} unread`)} className="social-react grid h-[21px] min-w-[21px] place-items-center rounded-full bg-primary px-1.5 text-[11.5px] font-black text-primary-foreground">{c.unread > 99 ? '99+' : c.unread}</span>}
           </span>
         </span>
       </Link>
-    </li>
+    </motion.li>
   );
   return (
     <>

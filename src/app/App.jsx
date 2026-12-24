@@ -33,7 +33,7 @@ function Inside() {
     navigator.serviceWorker?.addEventListener('message', go);
     return () => navigator.serviceWorker?.removeEventListener('message', go);
   }, [navigate]);
-  if (isLoadingAuth) return <div role="status" className="grid min-h-dvh place-items-center text-primary"><Mark size={84} className="animate-pulse" second="hsl(var(--primary))" /></div>;
+  if (isLoadingAuth) return <div role="status" className="grid min-h-dvh place-items-center text-primary"><Mark size={84} className="zc-splash" second="hsl(var(--primary))" /></div>;
   if (!user || recovering) return <SignIn key={recovering ? 'new' : 'in'} />;
   return <><Social Frame={Frame} Rail={Rail} settings={<Look />} /><SocialHost key={user.id} userId={user.id} /></>;
 }

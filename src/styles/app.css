@@ -73,4 +73,14 @@ b, strong { font-weight: 600; }
 .is-mine .social-quote { background: rgb(255 255 255 / .16); }
 .dark .is-mine .social-quote { background: rgb(0 0 0 / .12); }
 .social-time { opacity: .82; }
+/* Opening: the two bubbles come from both sides and close into the Z. */
+.zc-splash path { animation: zc-join 1.5s cubic-bezier(.3, 1.4, .5, 1) infinite alternate; }
+.zc-splash path + path { --from: 74px; }
+@keyframes zc-join { from { transform: translateX(var(--from, -74px)); opacity: .35; } 55%, to { transform: none; opacity: 1; } }
+/* On a phone a chat slides in over the list. */
+@media (max-width: 767px) {
+  .social-screen { animation: zc-in .3s cubic-bezier(.22, 1, .36, 1); }
+  .social-screen[dir=rtl] { --side: -100%; }
+  @keyframes zc-in { from { transform: translateX(var(--side, 100%)); } }
+}
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }

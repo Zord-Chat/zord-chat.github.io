@@ -6,7 +6,7 @@ import * as api from '@/lib/social/api';
 import { useMine } from '@/lib/social/me';
 import { shortNumber } from '@/lib/social/format';
 import { ShareSheet } from './People';
-import { Comments, Composer, PostTools, forgetPosts, useFeed, useLike } from './Posts';
+import { Comments, Composer, PostTools, forgetPosts, Words, useFeed, useLike } from './Posts';
 import { Avatar, Busy, Empty, Failed, solid, useFile, useText } from './ui';
 
 let quiet = true; // browsers only start clips by themselves without sound
@@ -124,7 +124,7 @@ function Reel({ n, post, near, active, muted, onPatch, onDrop, L }) {
       </div>
       <div className="absolute bottom-0 start-0 z-10 pe-2 ps-4" style={{ insetInlineEnd: 64, paddingBottom: 'calc(var(--safe-bottom) + 24px)' }}>
         <Link to={at(`/u/${post.author.handle}`)} className="inline-flex max-w-full items-center gap-2.5"><Avatar person={post.author} size={40} /><b dir="auto" className="truncate text-[15px]">{post.author.display_name}</b></Link>
-        {post.body && <p dir="auto" className="mt-2 line-clamp-2 text-start text-[14px] leading-relaxed">{post.body}</p>}
+        {post.body && <p dir="auto" className="mt-2 line-clamp-2 text-start text-[14px] leading-relaxed"><Words text={post.body} /></p>}
         {post.views > 0 && <p className="mt-1 text-[12px] text-white/75">{L(`${shortNumber(post.views)} مشاهدة`, `${shortNumber(post.views)} views`)}</p>}
       </div>
       <span ref={bar} dir="ltr" className="absolute inset-x-0 bottom-0 z-10 h-[3px] origin-left scale-x-0 bg-primary" />

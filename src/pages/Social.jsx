@@ -16,6 +16,7 @@ import People from '@/components/social/People';
 import Feed, { PostPage } from '@/components/social/Posts';
 import Profile from '@/components/social/Profile';
 import Reels from '@/components/social/Reels';
+import { TagPage, TalkPage } from '@/components/social/Topics';
 import Stories from '@/components/social/Stories';
 import SettingsView from '@/components/social/SettingsView';
 import { Avatar, Busy, Failed, useText } from '@/components/social/ui';
@@ -30,13 +31,15 @@ export default function Social({ Frame, Rail, settings }) {
   const [failed, setFailed] = useState(false);
   const load = () => loadMine(user.id).then(() => setFailed(false), () => setFailed(true));
   useEffect(() => { if (user?.id) load(); }, [user?.id]);
-  const [view = '', arg = ''] = pathname.split('/').slice(STANDALONE ? 1 : 2);
+  const [view = '', raw = ''] = pathname.split('/').slice(STANDALONE ? 1 : 2);
+  let arg = raw;
+  try { arg = decodeURIComponent(raw); } catch { /* as typed */ }
   const known = me && me.user_id === user?.id;
 
   if (known && view === 'chat' && arg) return <>{Rail && <Rail view={view} me={me} />}<ChatScreen id={arg} /></>;
   if (known && view === 'reels') return <Reels first={arg} author={new URLSearchParams(search).get('by')} />;
   const body = known && (view === 'feed' ? <Feed /> : view === 'people' ? <People /> : view === 'alerts' ? <Alerts /> : view === 'settings' ? <SettingsView extra={settings} />
-    : view === 'u' ? <Profile key={arg} handle={arg} /> : view === 'post' ? <PostPage key={arg} id={arg} /> : <div className="mx-auto max-w-[620px]"><Stories /><Chats />{!STANDALONE && <a href={APP.href} className="mx-auto mt-6 grid min-h-11 w-fit place-items-center px-4 text-[13.5px] font-bold text-primary">{L(`افتح التطبيق المستقل ${APP.name}`, `Open the full app, ${APP.name}`)}</a>}</div>);
+    : view === 'u' ? <Profile key={arg} handle={arg} /> : view === 'post' ? <PostPage key={arg} id={arg} /> : view === 'tag' && arg ? <TagPage key={arg} tag={arg} /> : view === 'talk' && arg ? <TalkPage key={arg} id={arg} /> : <div className="mx-auto max-w-[620px]"><Stories /><Chats />{!STANDALONE && <a href={APP.href} className="mx-auto mt-6 grid min-h-11 w-fit place-items-center px-4 text-[13.5px] font-bold text-primary">{L(`افتح التطبيق المستقل ${APP.name}`, `Open the full app, ${APP.name}`)}</a>}</div>);
   if (Frame && known) return <Frame view={view} arg={arg} me={me} title={titleOf(view, L)}>{body}</Frame>;
   return (
     <div dir={L.dir} className="mx-auto min-h-dvh max-w-[1100px] px-4 pb-10 pt-4 font-cairo text-foreground md:px-6" style={STANDALONE ? { paddingTop: 'calc(var(--safe-top) + 24px)' } : undefined}>
@@ -51,14 +54,14 @@ export default function Social({ Frame, Rail, settings }) {
   );
 }
 
-const titleOf = (view, L) => ({ people: L('إضافة أصدقاء', 'Find friends'), alerts: L('التنبيهات', 'Alerts'), settings: STANDALONE ? L('الإعدادات', 'Settings') : L('إعدادات التواصل', 'Social settings'), feed: L('المنشورات', 'Posts'), post: L('منشور', 'Post'), u: L('الحساب', 'Account') }[view] || L('التواصل', 'Social'));
+const titleOf = (view, L) => ({ people: L('إضافة أصدقاء', 'Find friends'), alerts: L('التنبيهات', 'Alerts'), settings: STANDALONE ? L('الإعدادات', 'Settings') : L('إعدادات التواصل', 'Social settings'), feed: L('المنشورات', 'Posts'), post: L('منشور', 'Post'), u: L('الحساب', 'Account'), tag: L('وسم', 'Tag'), talk: L('نقاش', 'Talk') }[view] || L('التواصل', 'Social'));
 const Dot = ({ n }) => (n > 0 ? <span className="absolute -end-1 -top-1 grid h-[19px] min-w-[19px] place-items-center rounded-full bg-primary px-1 text-[11px] font-black text-primary-foreground">{shortNumber(n)}</span> : null);
 function Top({ view, me }) {
   const L = useText();
   const badge = useBadge();
   const tabs = [
     { to: at(), on: view === '', Icon: MessageCircle, text: L('المحادثات', 'Chats'), n: badge.chats },
-    { to: at('/feed'), on: view === 'feed' || view === 'post', Icon: Newspaper, text: L('المنشورات', 'Posts') },
+    { to: at('/feed'), on: ['feed', 'post', 'tag', 'talk'].includes(view), Icon: Newspaper, text: L('المنشورات', 'Posts') },
     { to: at('/reels'), on: false, Icon: Clapperboard, text: L('ريلز', 'Reels') },
   ];
   const act = (on) => `page-icon relative ${on ? '!border-primary !text-primary' : ''}`;

@@ -33,7 +33,6 @@ export default function Stories() {
   const mine = people.find((g) => g.person.user_id === me.user_id);
   const others = people.filter((g) => g !== mine).sort((a, b) => a.seen - b.seen);
   const order = mine ? [mine, ...others] : others;
-  const ring = (g) => (g.seen ? 'ring-ink/25' : 'ring-primary');
   const item = 'flex w-[72px] shrink-0 flex-col items-center gap-1.5 text-center text-[12px] font-bold';
   return (
     <section aria-label={L('القصص', 'Stories')} className="-mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-1 pt-1" style={{ scrollbarWidth: 'none' }}>
@@ -44,7 +43,7 @@ export default function Stories() {
       </span>
       {others.map((g) => (
         <button key={g.person.user_id} type="button" onClick={() => setOpen(g.person.user_id)} className={item}>
-          <span className={`rounded-full p-[3px] ring-2 ${ring(g)}`}><Avatar person={g.person} size={56} /></span>
+          <span className={`rounded-full p-[3px] ${g.seen ? 'ring-2 ring-ink/25' : 'social-story'}`}><Avatar person={g.person} size={56} /></span>
           <span dir="auto" className="w-full truncate">{g.person.display_name}</span>
         </button>
       ))}
