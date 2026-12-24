@@ -1,7 +1,16 @@
 /* Zord Chat's service worker. Its folder is its scope. */
 const BASE = new URL('./', self.location).pathname;
 const SHELL = 'zord-chat-1';
-self.addEventListener('install', (e) => e.waitUntil(caches.open(SHELL).then((c) => c.add(BASE)).catch(() => {}).then(() => self.skipWaiting())));
+// The page and the files it names are kept at once, so even the first visit opens offline later.
+async function keepShell() {
+  const cache = await caches.open(SHELL);
+  const res = await fetch(BASE, { cache: 'no-cache' });
+  if (!res.ok) return;
+  await cache.put(BASE, res.clone());
+  const names = (await res.text()).match(/(?:src|href)="([^"]+)"/g) || [];
+  await Promise.all(names.map((n) => n.split('"')[1]).filter((u) => u.startsWith(`${BASE}assets/`)).map((u) => cache.add(u).catch(() => {})));
+}
+self.addEventListener('install', (e) => e.waitUntil(keepShell().catch(() => {}).then(() => self.skipWaiting())));
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((all) => Promise.all(all.filter((k) => k.startsWith('social-shell-')).map((k) => caches.delete(k)))).then(() => self.clients.claim())));
 
 // Live pages first; the kept copy only when the network is gone.
@@ -12,11 +21,11 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return;
   if (req.mode === 'navigate') {
     const live = fetch(BASE, { cache: 'no-cache' }).then((res) => { if (res.ok) { const copy = res.clone(); caches.open(SHELL).then((c) => c.put(BASE, copy)).catch(() => {}); } return res; });
-    event.respondWith(live.catch(async () => (await caches.match(BASE)) || Response.error()));
+    event.respondWith(live.catch(async () => (await caches.match(BASE, { ignoreVary: true })) || Response.error()));
     return;
   }
   if (!url.pathname.startsWith(`${BASE}assets/`)) return; // hashed, never change
-  event.respondWith(caches.match(req).then((hit) => hit || fetch(req).then((res) => {
+  event.respondWith(caches.match(req, { ignoreVary: true }).then((hit) => hit || fetch(req).then((res) => {
     if (res.ok && res.type === 'basic') { const copy = res.clone(); caches.open(SHELL).then((c) => c.put(req, copy)).catch(() => {}); }
     return res;
   })));
