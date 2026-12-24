@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { APP, STANDALONE, at } from '@/lib/social/base';
+import { APP, STANDALONE, at, net } from '@/lib/social/base';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Bell, Clapperboard, MessageCircle, Newspaper, Search, Settings } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
@@ -15,6 +15,7 @@ import Join from '@/components/social/Join';
 import People from '@/components/social/People';
 import Feed, { PostPage } from '@/components/social/Posts';
 import Profile from '@/components/social/Profile';
+import RingOffer from '@/components/social/RingOffer';
 import Reels from '@/components/social/Reels';
 import { TagPage, TalkPage } from '@/components/social/Topics';
 import Stories from '@/components/social/Stories';
@@ -22,8 +23,8 @@ import SettingsView from '@/components/social/SettingsView';
 import { Avatar, Busy, Failed, useText } from '@/components/social/ui';
 import '@/components/social/social.css';
 
-/** /social in My Zord, and every page of Zord Chat, which passes its own frame and settings. */
-export default function Social({ Frame, Rail, settings }) {
+/** /social in My Zord, and the whole of Zord Chat: the same pages with the same look. */
+export default function Social({ settings }) {
   const L = useText();
   const { user } = useAuth();
   const me = useMine();
@@ -36,15 +37,14 @@ export default function Social({ Frame, Rail, settings }) {
   try { arg = decodeURIComponent(raw); } catch { /* as typed */ }
   const known = me && me.user_id === user?.id;
 
-  if (known && view === 'chat' && arg) return <>{Rail && <Rail view={view} me={me} />}<ChatScreen id={arg} /></>;
+  if (known && view === 'chat' && arg) return <ChatScreen id={arg} />;
   if (known && view === 'reels') return <Reels first={arg} author={new URLSearchParams(search).get('by')} />;
   const body = known && (view === 'feed' ? <Feed /> : view === 'people' ? <People /> : view === 'alerts' ? <Alerts /> : view === 'settings' ? <SettingsView extra={settings} />
-    : view === 'u' ? <Profile key={arg} handle={arg} /> : view === 'post' ? <PostPage key={arg} id={arg} /> : view === 'tag' && arg ? <TagPage key={arg} tag={arg} /> : view === 'talk' && arg ? <TalkPage key={arg} id={arg} /> : <div className="mx-auto max-w-[620px]"><Stories /><Chats />{!STANDALONE && <a href={APP.href} className="mx-auto mt-6 grid min-h-11 w-fit place-items-center px-4 text-[13.5px] font-bold text-primary">{L(`افتح التطبيق المستقل ${APP.name}`, `Open the full app, ${APP.name}`)}</a>}</div>);
-  if (Frame && known) return <Frame view={view} arg={arg} me={me} title={titleOf(view, L)}>{body}</Frame>;
+    : view === 'u' ? <Profile key={arg} handle={arg} /> : view === 'post' ? <PostPage key={arg} id={arg} /> : view === 'tag' && arg ? <TagPage key={arg} tag={arg} /> : view === 'talk' && arg ? <TalkPage key={arg} id={arg} /> : <div className="mx-auto max-w-[620px]"><Stories /><RingOffer /><Chats />{!STANDALONE && <a href={APP.href} className="mx-auto mt-6 grid min-h-11 w-fit place-items-center px-4 text-[13.5px] font-bold text-primary">{L(`افتح التطبيق المستقل ${APP.name}`, `Open the full app, ${APP.name}`)}</a>}</div>);
   return (
-    <div dir={L.dir} className="mx-auto min-h-dvh max-w-[1100px] px-4 pb-10 pt-4 font-cairo text-foreground md:px-6" style={STANDALONE ? { paddingTop: 'calc(var(--safe-top) + 24px)' } : undefined}>
+    <div dir={L.dir} className="mx-auto min-h-dvh max-w-[1100px] px-4 pb-10 pt-4 font-cairo text-foreground md:px-6" style={STANDALONE ? { paddingTop: 'calc(var(--safe-top) + 16px)' } : undefined}>
       {!known ? <>
-        {!STANDALONE && <PageHead title={L('التواصل', 'Social')} />}
+        <PageHead title={net(L)} />
         {me === null ? <><Join />{STANDALONE && <button type="button" className="mx-auto mt-4 block min-h-11 px-4 text-[14px] text-muted-foreground" onClick={() => base44.auth.logout().then(() => window.location.reload())}>{L('تسجيل الخروج', 'Sign out')}</button>}</> : failed ? <Failed onRetry={load} /> : <Busy />}
       </> : <>
         <Top view={view} me={me} />
@@ -54,7 +54,7 @@ export default function Social({ Frame, Rail, settings }) {
   );
 }
 
-const titleOf = (view, L) => ({ people: L('إضافة أصدقاء', 'Find friends'), alerts: L('التنبيهات', 'Alerts'), settings: STANDALONE ? L('الإعدادات', 'Settings') : L('إعدادات التواصل', 'Social settings'), feed: L('المنشورات', 'Posts'), post: L('منشور', 'Post'), u: L('الحساب', 'Account'), tag: L('وسم', 'Tag'), talk: L('نقاش', 'Talk') }[view] || L('التواصل', 'Social'));
+const titleOf = (view, L) => ({ people: L('إضافة أصدقاء', 'Find friends'), alerts: L('التنبيهات', 'Alerts'), settings: STANDALONE ? L('الإعدادات', 'Settings') : L('إعدادات التواصل', 'Social settings'), feed: L('المنشورات', 'Posts'), post: L('منشور', 'Post'), u: L('الحساب', 'Account'), tag: L('وسم', 'Tag'), talk: L('نقاش', 'Talk') }[view] || net(L));
 const Dot = ({ n }) => (n > 0 ? <span className="absolute -end-1 -top-1 grid h-[19px] min-w-[19px] place-items-center rounded-full bg-primary px-1 text-[11px] font-black text-primary-foreground">{shortNumber(n)}</span> : null);
 function Top({ view, me }) {
   const L = useText();

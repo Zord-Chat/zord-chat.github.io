@@ -10,3 +10,7 @@ site updates reach the app by themselves.
   the same key, or phones refuse to install it over the old version.
 - To release: raise `versionCode` and `versionName` in `app/build.gradle`, then
   `ZORDCHAT_KEYSTORE_PROPERTIES=/path/to/keystore.properties ./gradlew assembleRelease`
+
+`CallService` turns the site's call notification into a real incoming call: the
+phone's own call card, Zord's tune (`res/raw/zord_ring.ogg`, the tune of `TUNE`
+in `src/lib/social/call.js`) and `CallActivity` over the lock screen.

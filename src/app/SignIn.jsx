@@ -41,24 +41,24 @@ export default function SignIn() {
     } catch (err) { setError(err.message); captcha.current?.reset?.(); } finally { setBusy(false); }
   };
   const again = () => account.sendCode(email).then(() => setNote(L('أرسلنا رمزًا جديدًا.', 'We sent a new code.')), (e) => setError(e.message));
-  const link = 'min-h-11 text-[14px] font-semibold text-primary';
-  const box = `${field} h-[54px] !rounded-2xl !bg-sheet`;
+  const link = 'min-h-11 text-[14px] font-bold text-primary';
+  const box = `${field} h-[54px] !rounded-2xl`;
   const side = L.dir === 'rtl' ? 'placeholder:text-right' : '';
   const title = { in: L('أهلًا بعودتك', 'Welcome back'), up: L('حساب جديد', 'New account'), code: L('أدخل الرمز المرسل إلى بريدك', 'Enter the code we e-mailed you'), forgot: L('نسيت كلمة المرور', 'Forgot password'), new: L('كلمة مرور جديدة', 'New password') }[mode];
   const act = { in: L('دخول', 'Sign in'), up: L('إنشاء الحساب', 'Create account'), code: L('تأكيد', 'Confirm'), forgot: L('إرسال الرابط', 'Send link'), new: L('حفظ', 'Save') }[mode];
   return (
     <main dir={L.dir} className="flex min-h-dvh flex-col font-cairo text-foreground md:grid md:grid-cols-[1.1fr_1fr]">
-      <section className="relative overflow-hidden rounded-b-[36px] bg-petrol px-6 pb-9 text-white md:flex md:flex-col md:justify-end md:rounded-none md:px-[5vw] md:pb-[9vh]" style={{ paddingTop: 'calc(var(--safe-top) + 40px)' }}>
-        <Mark size={620} className="pointer-events-none absolute -end-52 -top-40 opacity-[0.13] md:-end-40 md:-top-24 md:h-[86vh] md:w-[86vh]" second="rgb(var(--apricot))" />
+      <section className="relative overflow-hidden px-6 pb-3 text-white md:flex md:flex-col md:justify-end md:bg-primary md:px-[5vw] md:pb-[9vh]" style={{ paddingTop: 'calc(var(--safe-top) + 40px)' }}>
+        <Mark size={620} className="pointer-events-none absolute hidden opacity-[0.16] md:-end-40 md:block md:-top-24 md:h-[86vh] md:w-[86vh]" first="currentColor" />
         <Mark size={64} className="relative md:hidden" />
-        <h1 dir="ltr" className="relative mt-4 text-[40px] font-bold leading-none tracking-tight md:text-[clamp(56px,6.6vw,112px)]" style={{ textAlign: L.dir === 'rtl' ? 'right' : 'left' }}>Zord Chat</h1>
-        <p className="relative mt-3 max-w-[26ch] text-[16px] leading-relaxed text-white/85 md:text-[21px]">{L('محادثات ومكالمات وقصص وريلز مع أصدقائك', 'Chats, calls, stories and reels with your friends')}</p>
+        <h1 dir="ltr" className="relative mt-4 text-[40px] font-black leading-none md:text-[clamp(56px,6.6vw,112px)]" style={{ textAlign: L.dir === 'rtl' ? 'right' : 'left' }}>Zord Chat</h1>
+        <p className="relative mt-3 max-w-[26ch] text-[16px] leading-relaxed text-white/85 md:text-[21px] md:text-white">{L('محادثات ومكالمات وقصص وريلز مع أصدقائك', 'Chats, calls, stories and reels with your friends')}</p>
       </section>
       <section className="flex flex-1 flex-col px-6 pb-8 pt-7 md:justify-center md:px-[5vw]">
         <form onSubmit={submit} className="w-full max-w-[420px] space-y-3">
-          <h2 className="text-[22px] font-bold">{title}</h2>
+          <h2 className="text-[20px] font-black">{title}</h2>
           {mode === 'code' ? <p dir="ltr" className="!mt-1 text-start text-[13.5px] text-muted-foreground">{email}</p> : mode !== 'new' && <p className="!mt-1 text-[13.5px] leading-relaxed text-muted-foreground">{L('عندك حساب في My Zord؟ ادخل به هنا بنفس البريد وكلمة المرور.', 'Have a My Zord account? Use the same e-mail and password.')}</p>}
-          {google && (mode === 'in' || mode === 'up') && <button type="button" onClick={() => account.google().catch((e) => setError(e.message))} className={`${plain} h-[54px] w-full !rounded-2xl !bg-sheet`}><GoogleIcon className="h-5 w-5" />{L('المتابعة بحساب Google', 'Continue with Google')}</button>}
+          {google && (mode === 'in' || mode === 'up') && <button type="button" onClick={() => account.google().catch((e) => setError(e.message))} className={`${plain} h-[54px] w-full !rounded-2xl`}><GoogleIcon className="h-5 w-5" />{L('المتابعة بحساب Google', 'Continue with Google')}</button>}
           {mode === 'code' && <input value={code} onChange={(e) => setCode(e.target.value)} inputMode="numeric" autoComplete="one-time-code" autoFocus dir="ltr" aria-label={L('الرمز', 'Code')} className={`${box} text-center text-[22px] tracking-[.3em]`} />}
           {['in', 'up', 'forgot'].includes(mode) && <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" dir="ltr" placeholder={L('البريد الإلكتروني', 'E-mail')} aria-label={L('البريد الإلكتروني', 'E-mail')} className={`${box} ${side}`} />}
           {['in', 'up', 'new'].includes(mode) && <input type="password" required value={password} onChange={(e) => setPassword(e.target.value)} autoComplete={mode === 'in' ? 'current-password' : 'new-password'} dir="ltr" placeholder={L('كلمة المرور', 'Password')} aria-label={L('كلمة المرور', 'Password')} className={`${box} ${side}`} />}

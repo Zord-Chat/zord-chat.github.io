@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 const here = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const [mode = 'check', other = '../lordzsx.github.io'] = process.argv.slice(2);
 const there = path.resolve(other);
-const SHARED = ['src/lib/social', 'src/components/social', 'src/pages/Social.jsx', 'src/lib/enterToSend.js', 'src/lib/relativeTime.js', 'src/lib/clipboard.js', 'src/hooks/useBodyScrollLock.js', 'src/components/GoogleIcon.jsx', 'src/components/CaptchaField.jsx'];
+const SHARED = ['src/lib/social', 'src/components/social', 'src/pages/Social.jsx', 'src/lib/enterToSend.js', 'src/lib/relativeTime.js', 'src/lib/clipboard.js', 'src/hooks/useBodyScrollLock.js', 'src/components/GoogleIcon.jsx', 'src/components/CaptchaField.jsx', 'src/components/PageHead.jsx', 'src/components/ui/BottomSheet.jsx', 'src/styles/type.css'];
 if (!existsSync(path.join(there, 'src/lib/social'))) throw new Error(`No My Zord project in ${there}`);
 
 const files = (root, rel) => (statSync(path.join(root, rel)).isDirectory() ? readdirSync(path.join(root, rel)).flatMap((n) => files(root, path.join(rel, n))) : [rel]);

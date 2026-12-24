@@ -17,14 +17,14 @@
 .social-strip.is-many > * { flex: 0 0 84%; height: 380px; border-radius: 16px; scroll-snap-align: start; }
 
 /* The call: light that breathes, and rises with the other voice (--voice, 0..1). */
-.social-call { --voice: 0; background: #071216; }
+.social-call { --voice: 0; background: #0b0709; }
 .social-aura { position: absolute; inset: -25%; transition: opacity .6s, transform .6s; opacity: .75; }
 .social-aura i { position: absolute; inset: 0; animation: social-drift 17s linear infinite; }
 .social-aura i::before { content: ''; position: absolute; width: 78vmax; height: 78vmax; border-radius: 50%; left: 6%; top: 0; background: radial-gradient(closest-side, rgb(var(--neon-rgb) / .5), transparent); transform: scale(calc(.82 + var(--voice) * .5)); }
 .social-aura i:nth-child(2) { animation-duration: 23s; animation-direction: reverse; }
-.social-aura i:nth-child(2)::before { left: 38%; top: 34%; background: radial-gradient(closest-side, rgb(36 124 146 / .72), transparent); }
+.social-aura i:nth-child(2)::before { left: 38%; top: 34%; background: radial-gradient(closest-side, rgb(122 18 44 / .75), transparent); }
 .social-aura i:nth-child(3) { animation-duration: 31s; }
-.social-aura i:nth-child(3)::before { left: -12%; top: 46%; background: radial-gradient(closest-side, rgb(18 82 101 / .85), transparent); }
+.social-aura i:nth-child(3)::before { left: -12%; top: 46%; background: radial-gradient(closest-side, rgb(70 14 34 / .9), transparent); }
 .social-call.is-live .social-aura { opacity: 1; }
 .social-call.is-over .social-aura { opacity: .15; transform: scale(.6); }
 @keyframes social-drift { to { transform: rotate(360deg); } }
@@ -41,6 +41,19 @@
 @keyframes social-shake { 0%, 55%, 100% { transform: rotate(0); } 8%, 24%, 40% { transform: rotate(-16deg); } 16%, 32%, 48% { transform: rotate(16deg); } }
 .social-fly { position: absolute; bottom: 14%; font-size: 46px; line-height: 1; animation: social-fly 2.5s cubic-bezier(.25, .6, .4, 1) both; }
 @keyframes social-fly { 0% { opacity: 0; transform: translate(0, 40px) scale(.3) rotate(-12deg); } 14% { opacity: 1; transform: translate(0, 0) scale(1.25); } 60% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--sway), -62vh) scale(1) rotate(14deg); } }
+
+/* The incoming banner: dark glass with a light that keeps circling its edge. */
+.social-incoming { background: #131013; box-shadow: 0 22px 60px rgb(0 0 0 / .65), 0 0 44px rgb(var(--neon-rgb) / .28); isolation: isolate; }
+.social-incoming::before { content: ''; position: absolute; z-index: -2; left: 50%; top: 50%; width: 560px; height: 560px; margin: -280px; background: conic-gradient(transparent 55%, rgb(var(--neon-rgb)) 88%, #ff9aa8 97%, transparent); animation: social-drift 2.6s linear infinite; }
+.social-incoming::after { content: ''; position: absolute; z-index: -1; inset: 1.5px; border-radius: 28.5px; background: radial-gradient(120% 130% at 12% 0, rgb(var(--neon-rgb) / .3), transparent 60%), #131013; }
+.social-incoming .social-caller > i { background: rgb(var(--neon-rgb) / .5); }
+
+/* On a phone a chat slides in over the list. */
+@media (max-width: 767px) {
+  .social-screen { animation: social-over .3s cubic-bezier(.22, 1, .36, 1); }
+  .social-screen[dir=rtl] { --side: -100%; }
+  @keyframes social-over { from { transform: translateX(var(--side, 100%)); } }
+}
 
 /* A story not seen yet: its ring turns. */
 .social-story { position: relative; isolation: isolate; }
@@ -64,5 +77,5 @@
 @keyframes social-spark { from { opacity: 1; box-shadow: 0 0 currentColor, 0 0 currentColor, 0 0 currentColor, 0 0 currentColor, 0 0 currentColor, 0 0 currentColor; } to { opacity: 0; box-shadow: 0 -26px currentColor, 23px -13px currentColor, 23px 13px currentColor, 0 26px currentColor, -23px 13px currentColor, -23px -13px currentColor; } }
 .social-burst { position: absolute; inset: 0; display: grid; place-items: center; color: #ff3b5c; pointer-events: none; animation: social-burst .75s ease-out both; }
 @keyframes social-burst { 0% { opacity: 0; transform: scale(.4); } 30% { opacity: 1; transform: scale(1.12); } 60% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1); } }
-@media (prefers-reduced-motion: reduce) { .social-call *, .social-story::before, .social-burst, .social-new, .social-react, .social-dots i, .social-liked svg, .social-liked::after { animation: none !important; } .social-liked::after { display: none; } .social-fly { animation: social-fade 2.5s both; } .social-burst { display: none; } }
+@media (prefers-reduced-motion: reduce) { .social-call *, .social-incoming *, .social-incoming::before, .social-screen, .social-story::before, .social-burst, .social-new, .social-react, .social-dots i, .social-liked svg, .social-liked::after { animation: none !important; } .social-liked::after { display: none; } .social-fly { animation: social-fade 2.5s both; } .social-burst { display: none; } }
 @keyframes social-fade { 0%, 100% { opacity: 0; } 20%, 70% { opacity: 1; } }

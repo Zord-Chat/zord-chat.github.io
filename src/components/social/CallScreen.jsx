@@ -94,7 +94,8 @@ export default function CallScreen() {
   const c = useCall();
   const shown = c.phase !== 'idle' && !!c.other;
   const small = c.small && ['live', 'joining', 'calling'].includes(c.phase);
-  return createPortal(<AnimatePresence>{shown && (small ? <Pill key="small" c={c} /> : <Full key="full" c={c} />)}</AnimatePresence>, document.body);
+  const ringing = c.small && c.phase === 'ringing';
+  return createPortal(<AnimatePresence>{shown && (ringing ? <Incoming key="in" c={c} /> : small ? <Pill key="small" c={c} /> : <Full key="full" c={c} />)}</AnimatePresence>, document.body);
 }
 function useStatus(c, L) {
   if (c.phase === 'ringing') return c.kind === 'video' ? L('يتصل بك بالفيديو', 'is video calling you') : L('يتصل بك', 'is calling you');
@@ -103,12 +104,33 @@ function useStatus(c, L) {
   if (c.phase === 'over') return { declined: L('رفض المكالمة', 'Declined'), no_answer: L('لم يُجب', 'No answer'), lost: L('انقطع الاتصال', 'Connection lost'), elsewhere: L('أُجيب من جهاز آخر', 'Answered on another device') }[c.ended] || L('انتهت المكالمة', 'Call ended');
   return c.weak ? L('انقطعت الشبكة، نعيد الوصل…', 'Network dropped, reconnecting…') : <Timer since={c.since} />;
 }
+/** Someone is calling: a banner from the top, as the phone's own calls look, in Zord's light. */
+function Incoming({ c }) {
+  const L = useText();
+  const guard = (p) => Promise.resolve(p).catch((e) => say(errorText(e, L.lang)));
+  const video = c.kind === 'video';
+  const btn = 'flex h-[52px] flex-1 items-center justify-center gap-2.5 rounded-full text-[15px] font-black transition-transform active:scale-95';
+  return (
+    <motion.section data-zord-call role="alertdialog" aria-label={L(`${c.other.display_name} يتصل بك`, `${c.other.display_name} is calling`)} dir={L.dir} initial={{ y: -190, scale: 0.9 }} animate={{ y: 0, scale: 1 }} exit={{ y: -210, opacity: 0 }} transition={{ type: 'spring', stiffness: 330, damping: 27 }}
+      className="social-incoming on-dark fixed inset-x-2.5 z-[91] mx-auto max-w-[430px] overflow-hidden rounded-[30px] p-3.5 font-cairo text-white" style={{ top: 'calc(var(--safe-top) + 10px)' }}>
+      <button type="button" onClick={() => shrink(false)} aria-label={L('عرض المكالمة كاملة', 'Open the call')} className="relative flex w-full items-center gap-4 text-start">
+        <span className="social-caller is-ringing m-1"><i /><i /><i /><Avatar person={c.other} size={56} /></span>
+        <span className="min-w-0 flex-1"><b dir="auto" className="block truncate text-start text-[18px] font-black leading-snug">{c.other.display_name}</b><span className="flex items-center gap-1.5 text-[13.5px] text-white/80">{video ? <Video size={15} /> : <Phone size={14} />}{video ? L('مكالمة فيديو واردة', 'Incoming video call') : L('مكالمة صوتية واردة', 'Incoming voice call')}</span></span>
+        <Maximize2 size={17} className="me-1 text-white/70" />
+      </button>
+      <div className="relative mt-3.5 flex gap-2.5">
+        <button type="button" onClick={hangUp} className={`${btn} bg-[#d92f45]`}><PhoneOff size={20} />{L('رفض', 'Decline')}</button>
+        <button type="button" onClick={() => guard(answerCall())} className={`${btn} social-answer bg-[#2fbf71] text-[#04150b]`}>{video ? <Video size={21} /> : <Phone size={20} />}{L('رد', 'Answer')}</button>
+      </div>
+    </motion.section>
+  );
+}
 function Pill({ c }) {
   const L = useText();
   const status = useStatus(c, L);
   return (
     <motion.div data-zord-call dir={L.dir} initial={{ y: -70, scale: 0.8, opacity: 0 }} animate={{ y: 0, scale: 1, opacity: 1 }} exit={{ y: -70, opacity: 0 }} transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-      className="on-dark fixed inset-x-2 z-[81] mx-auto flex max-w-[420px] items-center gap-3 rounded-full bg-[#14252b] py-1.5 pe-1.5 ps-2 text-white shadow-2xl" style={{ top: STANDALONE ? 'calc(var(--safe-top) + 6px)' : 'calc(var(--header-offset) + 6px)' }}>
+      className="on-dark fixed inset-x-2 z-[81] mx-auto flex max-w-[420px] items-center gap-3 rounded-full bg-[#1c191d] py-1.5 pe-1.5 ps-2 text-white shadow-2xl" style={{ top: STANDALONE ? 'calc(var(--safe-top) + 6px)' : 'calc(var(--header-offset) + 6px)' }}>
       <Stream stream={c.remote} muted={false} className="hidden" />
       <button type="button" onClick={() => shrink(false)} aria-label={L('تكبير المكالمة', 'Open call')} className="flex min-h-11 min-w-0 flex-1 items-center gap-3 text-start">
         <Avatar person={c.other} size={38} />

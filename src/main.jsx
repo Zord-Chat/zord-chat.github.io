@@ -1,6 +1,7 @@
 import ReactDOM from 'react-dom/client';
 import '@/components/social/social.css';
 import './styles/app.css';
+import './styles/type.css';
 import App from './app/App';
 
 const BASE = import.meta.env.BASE_URL;

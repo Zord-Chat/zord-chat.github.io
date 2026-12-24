@@ -27,11 +27,11 @@ export default function BottomSheet({ open, onClose, title, children, tall = fal
           <motion.div className="absolute inset-0 bg-black/70" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose} />
           <motion.section ref={box} tabIndex={-1} role="dialog" aria-modal="true" aria-label={title} transition={sheetTransition}
             initial={{ y: '100%' }} animate={{ y: 0 }} exit={{ y: '100%' }}
-            className={`zord-sheet relative flex w-full flex-col overflow-hidden rounded-t-3xl border-t border-ink/[0.12] bg-sheet text-foreground outline-none ${tall ? 'h-[82dvh]' : 'max-h-[86dvh]'}`}
+            className={`zord-sheet relative flex w-full flex-col overflow-hidden rounded-t-3xl border-t border-white/[0.12] bg-[#121113] text-foreground outline-none ${tall ? 'h-[82dvh]' : 'max-h-[86dvh]'}`}
             style={{ paddingBottom: 'var(--safe-bottom)' }}>
             <header className="flex shrink-0 items-center ps-5">
               <h2 className="flex-1 truncate text-[16px] font-black">{title}</h2>
-              <button type="button" onClick={onClose} aria-label={lang === 'en' ? 'Close' : 'إغلاق'} className="grid h-14 w-14 place-items-center text-ink/70"><X size={20} /></button>
+              <button type="button" onClick={onClose} aria-label={lang === 'en' ? 'Close' : 'إغلاق'} className="grid h-14 w-14 place-items-center text-white/70"><X size={20} /></button>
             </header>
             {children}
           </motion.section>

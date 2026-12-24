@@ -5,23 +5,17 @@ import { Download } from 'lucide-react';
 import { AuthProvider, useAuth } from '@/lib/AuthContext';
 import { Toaster } from '@/components/ui/toaster';
 import SocialHost from '@/components/social/SocialHost';
-import { Choice, Group } from '@/components/social/SettingsView';
+import { Group } from '@/components/social/SettingsView';
 import { plain, useText } from '@/components/social/ui';
-import { setLook, useLook } from '@/lib/look';
 import Social from '@/pages/Social';
-import Frame, { Rail } from './Frame';
 import Mark from './Mark';
 import SignIn from './SignIn';
 import useFreshBuild from './useFreshBuild';
 
-function Look() {
+function AndroidApp() {
   const L = useText();
-  const look = useLook();
   const [offer] = useState(() => (/Android/.test(navigator.userAgent) && !window.matchMedia('(display-mode: standalone)').matches));
-  return <>
-    <Group title={L('المظهر', 'Look')}><Choice title={L('الألوان', 'Colours')} value={look} onChange={setLook} options={[['auto', L('مثل الجهاز', 'As the device')], ['light', L('فاتح', 'Light')], ['dark', L('داكن', 'Dark')]]} /></Group>
-    {offer && <Group title={L('تطبيق أندرويد', 'Android app')}><p className="py-3"><a href={`${import.meta.env.BASE_URL}zord-chat.apk`} download className={plain}><Download size={17} />{L('تنزيل ملف التثبيت (APK)', 'Download the installer (APK)')}</a></p></Group>}
-  </>;
+  return offer ? <Group title={L('تطبيق أندرويد', 'Android app')}><p className="py-3"><a href={`${import.meta.env.BASE_URL}zord-chat.apk`} download className={plain}><Download size={17} />{L('تنزيل ملف التثبيت (APK)', 'Download the installer (APK)')}</a></p></Group> : null;
 }
 
 function Inside() {
@@ -33,9 +27,9 @@ function Inside() {
     navigator.serviceWorker?.addEventListener('message', go);
     return () => navigator.serviceWorker?.removeEventListener('message', go);
   }, [navigate]);
-  if (isLoadingAuth) return <div role="status" className="grid min-h-dvh place-items-center text-primary"><Mark size={84} className="zc-splash" second="hsl(var(--primary))" /></div>;
+  if (isLoadingAuth) return <div role="status" className="grid min-h-dvh place-items-center"><Mark size={84} className="zc-splash" /></div>;
   if (!user || recovering) return <SignIn key={recovering ? 'new' : 'in'} />;
-  return <><Social Frame={Frame} Rail={Rail} settings={<Look />} /><SocialHost key={user.id} userId={user.id} /></>;
+  return <><Social settings={<AndroidApp />} /><SocialHost key={user.id} userId={user.id} /></>;
 }
 
 export default function App() {

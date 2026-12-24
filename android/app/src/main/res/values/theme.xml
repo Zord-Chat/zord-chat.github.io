@@ -1,11 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="brand">#0F4555</color>
-    <color name="page">#F3F8F8</color>
-    <color name="page_dark">#0A1519</color>
+    <color name="brand">#0B0A0C</color>
+    <color name="zord">#E8203A</color>
+    <color name="zord_soft">#FF7D8F</color>
+    <color name="page">#000000</color>
+    <color name="page_dark">#000000</color>
     <style name="Theme.ZordChat" parent="@android:style/Theme.Material.NoActionBar">
         <item name="android:windowBackground">@color/brand</item>
         <item name="android:statusBarColor">@color/brand</item>
         <item name="android:navigationBarColor">@color/brand</item>
+    </style>
+    <style name="Theme.ZordChat.Call">
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
     </style>
 </resources>

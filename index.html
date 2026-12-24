@@ -5,19 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Zord Chat</title>
     <meta name="description" content="محادثات ومكالمات وقصص وريلز مع أصدقائك" />
-    <meta name="theme-color" content="#f3f8f8" />
+    <meta name="theme-color" content="#000000" />
     <script>
-      // The chosen look and language, before anything is painted.
-      (function () {
-        var d = document.documentElement, pick = 'auto', lang = null;
-        try { pick = localStorage.getItem('zc_look') || 'auto'; lang = localStorage.getItem('zc_lang'); } catch (e) { /* defaults */ }
-        var dark = pick === 'dark' || (pick === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
-        d.classList.toggle('dark', dark);
-        if (dark) document.querySelector('meta[name=theme-color]').content = '#0a1519';
-        if (lang === 'en') { d.lang = 'en'; d.dir = 'ltr'; }
-      })();
+      try { if (localStorage.getItem('zc_lang') === 'en') { document.documentElement.lang = 'en'; document.documentElement.dir = 'ltr'; } } catch (e) { /* Arabic */ }
     </script>
-    <style>html{background:#f3f8f8}html.dark{background:#0a1519}</style>
+    <style>html{background:#000}</style>
     <link rel="icon" type="image/svg+xml" href="/icon.svg" />
     <link rel="apple-touch-icon" href="/icon-180.png" />
     <link rel="manifest" href="/manifest.webmanifest" vite-ignore />

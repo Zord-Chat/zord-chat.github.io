@@ -2,10 +2,11 @@
 // uses, which is what keeps the two in step. The file keeps the name the
 // shared pages import.
 import { createClient } from '@supabase/supabase-js';
+import brand from '@/lib/social/brand.json';
 
 const URL_ = import.meta.env.VITE_SUPABASE_URL;
 const KEY = import.meta.env.VITE_SUPABASE_ANON_KEY;
-export const supabase = createClient(URL_, KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
+export const supabase = createClient(URL_, KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: 'pkce' } });
 
 const SAID = {
   'Invalid login credentials': ['البريد أو كلمة المرور غير صحيحة', 'Wrong e-mail or password'],
@@ -18,7 +19,10 @@ function check({ data, error }) {
   const [ar, en] = SAID[error.message] || (/captcha/i.test(error.message) ? ['لم يكتمل التحقق الأمني، أعد المحاولة', 'The security check did not finish, try again'] : /fetch|network/i.test(error.message) ? ['تعذّر الاتصال، تحقق من الإنترنت', 'Could not connect, check your internet'] : [error.message, error.message]);
   throw Object.assign(new Error(document.documentElement.lang === 'en' ? en : ar), { code: error.code });
 }
-const home = () => window.location.origin + import.meta.env.BASE_URL;
+/* Google and e-mail links come back through My Zord's /zordchat/, which the
+   server already trusts and which passes on nothing but a one-time code. Only
+   the browser that asked holds the other half of that code. */
+const back = () => (window.location.protocol === 'https:' ? `${brand.home}/zordchat/` : window.location.origin + import.meta.env.BASE_URL);
 
 export const account = {
   async me() {
@@ -29,12 +33,12 @@ export const account = {
   },
   signIn: async (email, password, captchaToken) => check(await supabase.auth.signInWithPassword({ email: email.trim(), password, options: captchaToken ? { captchaToken } : undefined })),
   /** Resolves to true when a code was e-mailed and must be entered first. */
-  signUp: async (email, password, captchaToken) => !check(await supabase.auth.signUp({ email: email.trim(), password, options: { emailRedirectTo: home(), ...(captchaToken ? { captchaToken } : {}) } })).session,
+  signUp: async (email, password, captchaToken) => !check(await supabase.auth.signUp({ email: email.trim(), password, options: { emailRedirectTo: back(), ...(captchaToken ? { captchaToken } : {}) } })).session,
   confirm: async (email, token) => check(await supabase.auth.verifyOtp({ email: email.trim(), token, type: 'signup' })),
   sendCode: async (email) => check(await supabase.auth.resend({ type: 'signup', email: email.trim() })),
-  forgot: async (email, captchaToken) => check(await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo: home(), ...(captchaToken ? { captchaToken } : {}) })),
+  forgot: async (email, captchaToken) => check(await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo: back(), ...(captchaToken ? { captchaToken } : {}) })),
   newPassword: async (password) => check(await supabase.auth.updateUser({ password })),
-  google: async () => check(await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: home() } })),
+  google: async () => check(await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: back() } })),
   hasGoogle: () => fetch(`${URL_}/auth/v1/settings`, { headers: { apikey: KEY } }).then((r) => r.json()).then((s) => !!s.external?.google, () => false),
   async logout() {
     // This device must stop getting this account's notifications; that needs the session.

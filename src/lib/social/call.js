@@ -14,7 +14,6 @@ const subs = new Set();
 const set = (patch) => { state = patch === IDLE ? IDLE : { ...state, ...patch }; subs.forEach((f) => f()); };
 export const useCall = () => useSyncExternalStore((f) => { subs.add(f); return () => subs.delete(f); }, () => state);
 
-/* A soft two-note ring made here, so nothing is downloaded. */
 /** One short sound for joined and ended. */
 function blip(notes) {
   try {
@@ -28,6 +27,8 @@ function blip(notes) {
     setTimeout(() => ctx.close().catch(() => {}), 900);
   } catch { /* silent */ }
 }
+/* Zord's own ring, made here so nothing is downloaded. The Android app plays the same tune. */
+export const TUNE = [[0, 659, 0.32], [0.16, 988, 0.32], [0.32, 1319, 0.7], [0.72, 988, 0.32], [0.88, 1175, 0.9]];
 let ringing = null;
 function ring(kind) {
   stopRing();
@@ -39,9 +40,9 @@ function ring(kind) {
       gain.gain.setValueAtTime(0, at); gain.gain.linearRampToValueAtTime(kind === 'in' ? 0.16 : 0.05, at + 0.04); gain.gain.exponentialRampToValueAtTime(0.0001, at + len);
       osc.start(at); osc.stop(at + len);
     };
-    const play = () => { const t = ctx.currentTime + 0.05; if (kind === 'in') { note(t, 659, 0.5); note(t + 0.28, 880, 0.7); navigator.vibrate?.([300, 200, 300]); } else note(t, 440, 1); };
+    const play = () => { const t = ctx.currentTime + 0.05; if (kind === 'in') { TUNE.forEach(([at, freq, len]) => { note(t + at, freq, len); }); navigator.vibrate?.([350, 150, 350]); } else note(t, 440, 1); };
     play();
-    const timer = setInterval(play, kind === 'in' ? 2000 : 3000);
+    const timer = setInterval(play, kind === 'in' ? 2400 : 3000);
     ringing = () => { clearInterval(timer); navigator.vibrate?.(0); ctx.close().catch(() => {}); };
   } catch { /* silent */ }
 }
@@ -204,7 +205,7 @@ function finish(why = 'over') {
   if (!s) return;
   const old = s;
   s = null;
-  stopRing();
+  stopRing(); quietNotice(old.id);
   if (state.since && why !== 'elsewhere') blip([523, 392]);
   clearInterval(old.again); clearInterval(old.gauge); old.lock?.release().catch(() => {});
   old.screen?.getTracks().forEach((t) => t.stop());
@@ -244,8 +245,8 @@ export async function startCall(chat, other, kind) {
 export async function answerCall() {
   if (state.phase !== 'ringing') return;
   const mine = s;
-  stopRing();
-  set({ phase: 'joining' });
+  stopRing(); quietNotice(mine.id);
+  set({ phase: 'joining', small: false });
   try {
     mine.stream = await getMedia(state.kind);
     if (s !== mine) { mine.stream.getTracks().forEach((t) => t.stop()); return; }
@@ -337,13 +338,30 @@ function fly(emoji, own) {
   setTimeout(() => { if (state.flying?.length) set({ flying: state.flying.filter((f) => f.id !== id) }); }, 2600);
 }
 export function sendEmoji(emoji) { fly(emoji, true); say({ emoji }); }
+/** The device's own notification stops ringing once the call is settled here. */
+function quietNotice(id) {
+  if (!id || !('serviceWorker' in navigator)) return;
+  navigator.serviceWorker.getRegistrations().then((all) => all.forEach((r) => r.active?.postMessage({ type: 'call-over', id }))).catch(() => {});
+}
+/* Its notification was pressed: show the call whole, and answer it if that was the button. */
+let pressed = null;
+export async function openCall(id, answer) {
+  pressed = id;
+  try {
+    if (!s) { const k = await api.callRinging(); if (k) incoming(k, false); }
+    if (state.phase !== 'ringing' || (id && s.id !== id)) return;
+    set({ small: false });
+    if (answer) await answerCall();
+  } finally { pressed = null; }
+}
 export const shrink = (small) => set({ small });
 
 /** An incoming call, from the live line or from opening its notification. */
-function incoming(call) {
+function incoming(call, small = true) {
   if (s) { if (s.id !== call.id) return; return; }
   if (Date.now() - new Date(call.created_at) > 55000) return;
   begin({ phase: 'ringing', id: call.id, chat: call.chat_id, kind: call.kind, other: call.from }, false);
+  set({ small }); // a banner over the page, as phones do; whole when its notification was pressed
   ring('in');
   const mine = s;
   mine.patience = setTimeout(() => { if (s === mine && state.phase === 'ringing') { mine.closed = true; finish('no_answer'); } }, 45000);
@@ -357,7 +375,7 @@ export function listenForCalls(myId) {
       else if (s.caller) { stopRing(); clearTimeout(s.patience); set({ phase: 'joining' }); s.patience = setTimeout(() => { if (state.phase === 'joining') finish('lost'); }, 30000); }
     } else if (k.status !== 'ringing') { s.closed = true; finish(k.status === 'declined' && s.caller ? 'declined' : 'over'); }
   });
-  const check = () => api.callRinging().then((k) => k && incoming(k)).catch(() => {});
+  const check = () => api.callRinging().then((k) => k && incoming(k, !pressed)).catch(() => {});
   const offSync = on('resync', check);
   check();
   const bye = () => { if (s) finish(); };
