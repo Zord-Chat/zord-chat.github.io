@@ -58,6 +58,7 @@ export default function SignIn() {
         <form onSubmit={submit} className="w-full max-w-[420px] space-y-3">
           <h2 className="text-[22px] font-bold">{title}</h2>
           {mode === 'code' ? <p dir="ltr" className="!mt-1 text-start text-[13.5px] text-muted-foreground">{email}</p> : mode !== 'new' && <p className="!mt-1 text-[13.5px] leading-relaxed text-muted-foreground">{L('عندك حساب في My Zord؟ ادخل به هنا بنفس البريد وكلمة المرور.', 'Have a My Zord account? Use the same e-mail and password.')}</p>}
+          {google && (mode === 'in' || mode === 'up') && <button type="button" onClick={() => account.google().catch((e) => setError(e.message))} className={`${plain} h-[54px] w-full !rounded-2xl !bg-sheet`}><GoogleIcon className="h-5 w-5" />{L('المتابعة بحساب Google', 'Continue with Google')}</button>}
           {mode === 'code' && <input value={code} onChange={(e) => setCode(e.target.value)} inputMode="numeric" autoComplete="one-time-code" autoFocus dir="ltr" aria-label={L('الرمز', 'Code')} className={`${box} text-center text-[22px] tracking-[.3em]`} />}
           {['in', 'up', 'forgot'].includes(mode) && <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" dir="ltr" placeholder={L('البريد الإلكتروني', 'E-mail')} aria-label={L('البريد الإلكتروني', 'E-mail')} className={`${box} ${side}`} />}
           {['in', 'up', 'new'].includes(mode) && <input type="password" required value={password} onChange={(e) => setPassword(e.target.value)} autoComplete={mode === 'in' ? 'current-password' : 'new-password'} dir="ltr" placeholder={L('كلمة المرور', 'Password')} aria-label={L('كلمة المرور', 'Password')} className={`${box} ${side}`} />}
@@ -65,7 +66,6 @@ export default function SignIn() {
           {error && <p role="alert" className="text-[13.5px] font-semibold text-danger">{error}</p>}
           {note && <p role="status" className="text-[13.5px] font-semibold">{note}</p>}
           <button type="submit" disabled={busy} className={`${solid} h-[54px] w-full !rounded-2xl text-[15px]`}>{busy ? L('لحظة…', 'One moment…') : act}</button>
-          {google && (mode === 'in' || mode === 'up') && <button type="button" onClick={() => account.google().catch((e) => setError(e.message))} className={`${plain} h-[54px] w-full !rounded-2xl`}><GoogleIcon className="h-5 w-5" />{L('المتابعة بحساب Google', 'Continue with Google')}</button>}
           {mode !== 'new' && <div className="flex flex-wrap items-center justify-between gap-x-4">
             {mode === 'in' ? <><button type="button" className={link} onClick={() => turn('up')}>{L('إنشاء حساب جديد', 'Create an account')}</button><button type="button" className={link} onClick={() => turn('forgot')}>{L('نسيت كلمة المرور؟', 'Forgot password?')}</button></>
               : <button type="button" className={link} onClick={() => turn('in')}>{L('لدي حساب', 'I have an account')}</button>}
