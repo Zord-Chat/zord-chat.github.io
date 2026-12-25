@@ -10,7 +10,7 @@ writeFileSync('dist/.nojekyll', '');
 writeFileSync('dist/version.json', JSON.stringify({ build: process.env.ZC_BUILD }));
 const icon = (src, sizes, purpose) => ({ src, sizes, type: 'image/png', purpose });
 writeFileSync('dist/manifest.webmanifest', JSON.stringify({
-  id: base, name: 'Zord', short_name: 'Zord', description: 'محادثات ومكالمات وقصص وريلز مع أصدقائك',
+  id: base, name: 'Zordia', short_name: 'Zordia', description: 'محادثات ومكالمات وقصص وريلز مع أصدقائك',
   start_url: base, scope: base, display: 'standalone', orientation: 'any', background_color: '#000000', theme_color: '#000000', dir: 'rtl', lang: 'ar', categories: ['social'],
   icons: [icon('icon-192.png', '192x192', 'any'), icon('icon-512.png', '512x512', 'any'), icon('icon-maskable-512.png', '512x512', 'maskable')],
   shortcuts: [{ name: 'ابحث عن أصدقاء', url: `${base}people` }, { name: 'ريلز', url: `${base}reels` }],
