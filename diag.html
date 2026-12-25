@@ -30,7 +30,7 @@
     <button id="again" type="button">إعادة الفحص</button>
     <ul id="out"></ul>
     <footer>
-      <a href="/">فتح Zord Chat</a> · <a href="/llms.txt">معلومات الموقع</a>
+      <a href="./">فتح Zord Chat</a> · <a href="llms.txt">معلومات الموقع</a>
     </footer>
   </main>
   <script>
@@ -94,8 +94,8 @@
           var keys = await caches.keys();
           row('ok', 'مخازن الكاش', keys.join(', ') || 'لا شيء');
         } catch (e) { row('bad', 'مخازن الكاش', e.message); }
-        await check('ملف llms.txt (GitHub Pages)', function (signal) { return fetchStatus('/llms.txt?cb=' + Date.now(), {}, signal); });
-        await check('ملف APK', function (signal) { return fetchStatus('/zord-chat.apk?cb=' + Date.now(), { method: 'HEAD' }, signal); });
+        await check('ملف llms.txt (GitHub Pages)', function (signal) { return fetchStatus('llms.txt?cb=' + Date.now(), {}, signal); });
+        await check('ملف APK', function (signal) { return fetchStatus('zord-chat.apk?cb=' + Date.now(), { method: 'HEAD' }, signal); });
         await check('Supabase', function (signal) { return fetchStatus('https://pamtctbuenukkoratfch.supabase.co/auth/v1/health', {}, signal); });
         await check('الإنترنت العام (Google)', function (signal) { return fetchStatus('https://www.google.com/generate_204', {}, signal); });
         row('ok', 'انتهى الفحص', 'أرسل لقطة الشاشة');
