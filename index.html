@@ -25,7 +25,15 @@
     <meta property="og:image" content="%HOME%icon-512.png" />
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div id="zc-boot" dir="rtl" style="min-height:100dvh;background:#050506;color:#e7e7ea;font-family:Cairo,system-ui,sans-serif;display:grid;place-items:center;padding:24px;text-align:center">
+        <div>
+          <h1 style="font-size:1.5rem;margin:0 0 8px;color:#fff">Zord Chat</h1>
+          <p style="color:#b5b5bd;margin:0 0 14px">جارٍ تحميل التطبيق…</p>
+          <p style="font-size:.9rem;margin:0"><a href="/llms.txt" style="color:#b79cff">معلومات الموقع</a> · <a href="/diag.html" style="color:#b79cff">تشخيص الاتصال</a></p>
+        </div>
+      </div>
+    </div>
     <noscript>
       <div class="zord-nojs" dir="rtl" lang="ar">
         <style>
@@ -139,5 +147,26 @@
       </div>
     </noscript>
     <script type="module" src="/src/main.jsx"></script>
+    <script>
+      (function () {
+        if (!Object.hasOwn) Object.hasOwn = function (o, k) { return Object.prototype.hasOwnProperty.call(o, k); };
+        if (!Array.prototype.at) Array.prototype.at = function (n) { n = Math.trunc(n) || 0; if (n < 0) n += this.length; return n < 0 || n >= this.length ? undefined : this[n]; };
+        try {
+          var c = window.crypto || (window.crypto = {});
+          if (!c.randomUUID) Object.defineProperty(c, 'randomUUID', { configurable: true, value: function () {
+            var b = new Uint8Array(16);
+            (c.getRandomValues ? c : { getRandomValues: function (a) { for (var i = 0; i < a.length; i += 1) a[i] = Math.random() * 256 | 0; return a; } }).getRandomValues(b);
+            b[6] = (b[6] & 15) | 64; b[8] = (b[8] & 63) | 128;
+            var h = Array.prototype.map.call(b, function (x) { return (x + 256).toString(16).slice(1); }).join('');
+            return h.slice(0, 8) + '-' + h.slice(8, 12) + '-' + h.slice(12, 16) + '-' + h.slice(16, 20) + '-' + h.slice(20);
+          } });
+        } catch (e) { /* already present or sealed */ }
+        window.setTimeout(function () {
+          var el = document.getElementById('zc-boot');
+          if (!el) return;
+          el.innerHTML = '<div><h1 style="font-size:1.5rem;margin:0 0 10px;color:#fff">تعذر فتح Zord Chat</h1><p style="color:#b5b5bd;margin:0 0 10px">تحقق من اتصال الإنترنت ثم أعد تحميل الصفحة.</p><p style="font-size:.9rem;margin:0"><a href="/diag.html" style="color:#b79cff">تشخيص الاتصال</a> · <a href="/llms.txt" style="color:#b79cff">معلومات الموقع</a></p></div>';
+        }, 12000);
+      })();
+    </script>
   </body>
 </html>
