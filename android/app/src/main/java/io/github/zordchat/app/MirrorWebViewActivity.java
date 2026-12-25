@@ -5,14 +5,13 @@ import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
 import android.webkit.WebChromeClient;
+import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
-import java.io.ByteArrayOutputStream;
-import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 
@@ -46,14 +45,19 @@ public class MirrorWebViewActivity extends Activity {
                 if (!"zord-chat.github.io".equals(url.getHost())) return null;
                 String path = url.getPath();
                 if (path == null || path.isEmpty()) path = "/";
-                String target = MIRROR + (path.startsWith("/") ? path.substring(1) : path);
+                String target;
+                if (request.isForMainFrame() || "/".equals(path) || "/index.html".equals(path)) {
+                    target = MIRROR + "index.html";
+                } else {
+                    target = MIRROR + (path.startsWith("/") ? path.substring(1) : path);
+                }
                 if (url.getQuery() != null) target += "?" + url.getQuery();
                 try {
                     HttpURLConnection connection = (HttpURLConnection) new URL(target).openConnection();
                     connection.setInstanceFollowRedirects(true);
                     connection.setConnectTimeout(15000);
                     connection.setReadTimeout(20000);
-                    connection.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android 14) ZordChat/1.1.4");
+                    connection.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android 14) ZordChat/1.1.5");
                     int code = connection.getResponseCode();
                     if (code < 200 || code >= 400) return null;
                     String type = connection.getContentType();
@@ -62,6 +66,11 @@ public class MirrorWebViewActivity extends Activity {
                 } catch (Exception ignored) {
                     return null;
                 }
+            }
+
+            @Override
+            public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
+                if (request.isForMainFrame()) view.loadUrl(MIRROR);
             }
 
             @Override
@@ -77,27 +86,7 @@ public class MirrorWebViewActivity extends Activity {
             }
         });
         setContentView(web);
-        new Thread(() -> {
-            String html = null;
-            try {
-                HttpURLConnection connection = (HttpURLConnection) new URL(MIRROR + "index.html").openConnection();
-                connection.setInstanceFollowRedirects(true);
-                connection.setConnectTimeout(15000);
-                connection.setReadTimeout(20000);
-                InputStream in = connection.getInputStream();
-                ByteArrayOutputStream out = new ByteArrayOutputStream();
-                byte[] buffer = new byte[8192];
-                int read;
-                while ((read = in.read(buffer)) > 0) out.write(buffer, 0, read);
-                html = out.toString("UTF-8");
-            } catch (Exception ignored) {
-            }
-            String page = html;
-            runOnUiThread(() -> {
-                if (page != null) web.loadDataWithBaseURL(ORIGIN, page, "text/html", "utf-8", null);
-                else web.loadUrl(ORIGIN);
-            });
-        }).start();
+        web.loadUrl(ORIGIN);
     }
 
     @Override
