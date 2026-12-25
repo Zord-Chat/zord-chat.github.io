@@ -5,7 +5,7 @@
     <stop offset=".5" stop-color="#E8203A"/>
     <stop offset="1" stop-color="#A80F24"/>
   </linearGradient>
-  <linearGradient id="z" x1="256" y1="156" x2="256" y2="304" gradientUnits="userSpaceOnUse">
+  <linearGradient id="z" x1="256" y1="174" x2="256" y2="286" gradientUnits="userSpaceOnUse">
     <stop offset="0" stop-color="#FFFFFF"/>
     <stop offset="1" stop-color="#FFE9ED"/>
   </linearGradient>
@@ -19,13 +19,13 @@
   <mask id="cut">
     <rect width="512" height="512" fill="#000"/>
     <path d="M140 76 H372 A64 64 0 0 1 436 140 V316 A64 64 0 0 1 372 380 H152 L76 444 V140 A64 64 0 0 1 140 76 Z" fill="#fff"/>
-    <path d="M176 156 H336 V196 H304 L256 260 H336 V304 H176 V264 H208 L256 200 H176 Z" fill="#000"/>
+    <path d="M190 174 H322 L190 286 H322" fill="none" stroke="#000" stroke-width="60" stroke-linecap="square" stroke-linejoin="round"/>
     <circle cx="436" cy="88" r="30" fill="#000"/>
   </mask>
 </defs><rect width="512" height="512" rx="116" fill="#0B0A0C"/><rect width="512" height="512" rx="116" fill="url(#glow)"/><g transform="translate(256 256) scale(0.84) translate(-256 -256)">
          <path d="M140 76 H372 A64 64 0 0 1 436 140 V316 A64 64 0 0 1 372 380 H152 L76 444 V140 A64 64 0 0 1 140 76 Z" fill="url(#b)" filter="url(#s)"/>
          <path d="M140 76 H372 A64 64 0 0 1 436 140 V316 A64 64 0 0 1 372 380 H152 L76 444 V140 A64 64 0 0 1 140 76 Z" fill="none" stroke="#FFFFFF" stroke-opacity=".18" stroke-width="4"/>
-         <path d="M176 156 H336 V196 H304 L256 260 H336 V304 H176 V264 H208 L256 200 H176 Z" fill="url(#z)"/>
+         <path d="M190 174 H322 L190 286 H322" fill="none" stroke="url(#z)" stroke-width="60" stroke-linecap="square" stroke-linejoin="round"/>
          <circle cx="436" cy="88" r="30" fill="#0B0A0C"/>
          <circle cx="436" cy="88" r="19" fill="#8B5CF6"/>
        </g></svg>
