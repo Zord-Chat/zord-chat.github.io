@@ -1,7 +1,7 @@
 {
   "id": "/",
-  "name": "Zord Chat",
-  "short_name": "Zord Chat",
+  "name": "Zord",
+  "short_name": "Zord",
   "description": "محادثات ومكالمات وقصص وريلز مع أصدقائك",
   "start_url": "/",
   "scope": "/",
