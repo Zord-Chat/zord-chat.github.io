@@ -1,6 +1,6 @@
 /* Zord Chat's service worker. Its folder is its scope. */
 const BASE = new URL('./', self.location).pathname;
-const SHELL = 'zord-chat-2';
+const SHELL = 'zord-chat-3';
 // The page and the files it names are kept at once, so even the first visit opens offline later.
 async function keepShell() {
   const cache = await caches.open(SHELL);
