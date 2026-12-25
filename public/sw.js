@@ -20,6 +20,12 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
   if (req.mode === 'navigate') {
+    // Real files (diag.html, 404.html, an APK link typed in the address bar)
+    // are served as themselves; only extensionless app routes get the shell.
+    if (url.pathname !== BASE && /\.[a-z0-9]+$/i.test(url.pathname)) {
+      event.respondWith(fetch(req, { cache: 'no-cache' }).catch(async () => (await caches.match(req, { ignoreVary: true })) || Response.error()));
+      return;
+    }
     const live = fetch(BASE, { cache: 'no-cache' }).then((res) => { if (res.ok) { const copy = res.clone(); caches.open(SHELL).then((c) => c.put(BASE, copy)).catch(() => {}); } return res; });
     event.respondWith(live.catch(async () => (await caches.match(BASE, { ignoreVary: true })) || Response.error()));
     return;
