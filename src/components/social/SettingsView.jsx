@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import * as api from '@/lib/social/api';
 import { forgetMine, patchMine, useMine } from '@/lib/social/me';
 import { APP, MY_ZORD, STANDALONE, net } from '@/lib/social/base';
-import { base44 } from '@/api/base44Client';
+import { account, base44 } from '@/api/base44Client';
 import { useLang } from '@/lib/i18n';
 import { fileSize } from '@/lib/social/format';
 import { disablePush, enablePush, pushOn, pushSupported } from '@/lib/social/push';
@@ -30,6 +30,8 @@ export default function SettingsView({ extra }) {
   const [blocked, setBlocked] = useState(null);
   const [reports, setReports] = useState(null);
   const [leaving, setLeaving] = useState(false);
+  const [pw1, setPw1] = useState('');
+  const [pw2, setPw2] = useState('');
   const { me: staff } = useAdminAccess(true);
   const manager = isSiteManager(staff);
   const s = me.settings || {};
@@ -72,6 +74,23 @@ export default function SettingsView({ extra }) {
       {store && <Group title={L('مساحتك', 'Your space')}>
         <div className="py-3"><div className="h-2 overflow-hidden rounded-full bg-ink/[0.12]"><span className="block h-full rounded-full bg-primary" style={{ width: `${Math.min(100, (store.used / store.limit) * 100)}%` }} /></div><p className="mt-2 text-[13px] text-muted-foreground">{L(`${fileSize(store.used)} من ${fileSize(store.limit)}. احذف منشورات أو رسائل فيها ملفات لتوفير مساحة.`, `${fileSize(store.used)} of ${fileSize(store.limit)}. Delete posts or messages with files to free space.`)}</p></div>
       </Group>}
+      <Group title={L('كلمة المرور', 'Password')}>
+        <div className="space-y-2 py-3">
+          <p className="text-[13.5px] leading-relaxed text-muted-foreground">{L('غيّر كلمة المرور من هنا، دون بريد ودون رمز. تُحفظ لحسابك فورًا وتعمل في زورديا وMy Zord.', 'Change your password here, with no e-mail and no code. It applies at once, in Zordia and in My Zord.')}</p>
+          {user ? <>
+            <input type="password" value={pw1} onChange={(e) => setPw1(e.target.value)} autoComplete="new-password" dir="ltr" placeholder={L('كلمة المرور الجديدة', 'New password')} aria-label={L('كلمة المرور الجديدة', 'New password')} className={`${field} h-12 w-full`} />
+            <input type="password" value={pw2} onChange={(e) => setPw2(e.target.value)} autoComplete="new-password" dir="ltr" placeholder={L('أعد كتابتها', 'Type it again')} aria-label={L('أعد كتابة كلمة المرور', 'Type the password again')} className={`${field} h-12 w-full`} />
+            <button type="button" disabled={busy || !pw1 || !pw2} className={solid} onClick={() => run(async () => {
+              if (pw1.length < 8 || !/[A-Za-z]/.test(pw1) || !/\d/.test(pw1)) throw new Error(L('كلمة المرور 8 خانات على الأقل، فيها حرف إنجليزي ورقم.', 'Use at least 8 characters with a letter and a number.'));
+              if (pw1 !== pw2) throw new Error(L('الكلمتان غير متطابقتين', 'The two passwords differ'));
+              await account.newPassword(pw1);
+              setPw1(''); setPw2('');
+              say(L('حُفظت كلمة المرور', 'Password saved'));
+            })}>{busy ? L('لحظة…', 'One moment…') : L('حفظ كلمة المرور', 'Save password')}</button>
+            <p className="text-[12.5px] leading-relaxed text-muted-foreground">{L('إن دخلت بحساب Google، فالحفظ هنا يمنحك كلمة مرور تدخل بها أيضًا بالبريد.', 'If you signed in with Google, saving here gives you a password you can also use with your e-mail.')}</p>
+          </> : <p className="text-[13.5px] text-muted-foreground">{L('ادخل أولًا لتغيير كلمة المرور.', 'Sign in first to change your password.')}</p>}
+        </div>
+      </Group>
       <Group title={L('الحساب', 'Account')}>
         <p className="py-3 text-[13.5px] leading-relaxed text-muted-foreground">{L('المحادثات محفوظة على خادم الموقع ولا يراها أي عضو غيركما، لكنها ليست مشفّرة من طرف إلى طرف. المكالمات مشفّرة ولا نسجّلها.', 'Chats are kept on the site’s server and no other member can see them, but they are not end-to-end encrypted. Calls are encrypted and never recorded.')}</p>
         <div className="flex flex-wrap gap-2 pt-1">

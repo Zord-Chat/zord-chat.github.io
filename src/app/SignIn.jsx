@@ -6,7 +6,7 @@ import { field, plain, solid, useText } from '@/components/social/ui';
 import { useAuth } from '@/lib/AuthContext';
 import { setLang } from '@/lib/i18n';
 import { INAPP, STANDALONE } from '@/lib/social/base';
-import { Download } from 'lucide-react';
+import { Download, Github } from 'lucide-react';
 import Mark from './Mark';
 
 const strong = (p) => p.length >= 8 && /[A-Za-z]/.test(p) && /\d/.test(p);
@@ -15,16 +15,18 @@ const strong = (p) => p.length >= 8 && /[A-Za-z]/.test(p) && /\d/.test(p);
 export default function SignIn() {
   const L = useText();
   const { recovering, recovered } = useAuth();
-  const [mode, setMode] = useState(recovering ? 'new' : 'in'); // in, up, code, forgot, new
+  // A recovery link may arrive as ?type=recovery before the auth event fires.
+  const recoveryLink = typeof window !== 'undefined' && /type=recovery/.test(window.location.search + window.location.hash);
+  const [mode, setMode] = useState(recovering || recoveryLink ? 'new' : 'in'); // in, up, code, forgot, new
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [code, setCode] = useState('');
   const [error, setError] = useState('');
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
-  const [google, setGoogle] = useState(false);
+  const [prov, setProv] = useState({});
   const captcha = useRef(null);
-  useEffect(() => { let live = true; account.hasGoogle().then((v) => live && setGoogle(v)); return () => { live = false; }; }, []);
+  useEffect(() => { let live = true; account.providers().then((v) => live && setProv(v)); return () => { live = false; }; }, []);
   const turn = (next) => { setMode(next); setError(''); setNote(''); };
   const submit = async (e) => {
     e.preventDefault();
@@ -68,7 +70,10 @@ export default function SignIn() {
         <form onSubmit={submit} className="w-full max-w-[420px] space-y-3">
           <h2 className="text-[20px] font-black">{title}</h2>
           {mode === 'code' ? <p dir="ltr" className="!mt-1 text-start text-[13.5px] text-muted-foreground">{email}</p> : mode !== 'new' && <p className="!mt-1 text-[13.5px] leading-relaxed text-muted-foreground">{L('عندك حساب في My Zord؟ ادخل به هنا بنفس البريد وكلمة المرور.', 'Have a My Zord account? Use the same e-mail and password.')}</p>}
-          {google && (mode === 'in' || mode === 'up') && <button type="button" onClick={() => account.google().catch((e) => setError(e.message))} className={`${plain} h-[54px] w-full !rounded-2xl`}><GoogleIcon className="h-5 w-5" />{L('المتابعة بحساب Google', 'Continue with Google')}</button>}
+          {(mode === 'in' || mode === 'up') && <>
+            {prov.google && <button type="button" onClick={() => account.google().catch((e) => setError(e.message))} className={`${plain} h-[54px] w-full !rounded-2xl`}><GoogleIcon className="h-5 w-5" />{L('المتابعة بحساب Google', 'Continue with Google')}</button>}
+            {prov.github && <button type="button" onClick={() => account.github().catch((e) => setError(e.message))} className={`${plain} h-[54px] w-full !rounded-2xl`}><Github className="h-5 w-5" />{L('المتابعة بحساب GitHub', 'Continue with GitHub')}</button>}
+          </>}
           {mode === 'code' && <input value={code} onChange={(e) => setCode(e.target.value)} inputMode="numeric" autoComplete="one-time-code" autoFocus dir="ltr" aria-label={L('الرمز', 'Code')} className={`${box} text-center text-[22px] tracking-[.3em]`} />}
           {['in', 'up', 'forgot'].includes(mode) && <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" dir="ltr" placeholder={L('البريد الإلكتروني', 'E-mail')} aria-label={L('البريد الإلكتروني', 'E-mail')} className={`${box} ${side}`} />}
           {['in', 'up', 'new'].includes(mode) && <input type="password" required value={password} onChange={(e) => setPassword(e.target.value)} autoComplete={mode === 'in' ? 'current-password' : 'new-password'} dir="ltr" placeholder={L('كلمة المرور', 'Password')} aria-label={L('كلمة المرور', 'Password')} className={`${box} ${side}`} />}
