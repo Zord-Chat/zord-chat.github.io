@@ -146,6 +146,28 @@
         </div>
       </div>
     </noscript>
+    <script>
+      (function () {
+        try {
+          if (!('serviceWorker' in navigator)) return;
+          navigator.serviceWorker.getRegistrations().then(function (regs) {
+            var keys = window.caches ? caches.keys() : Promise.resolve([]);
+            return keys.then(function (all) {
+              var stale = regs.some(function (r) {
+                var u = (r.active && r.active.scriptURL) || (r.waiting && r.waiting.scriptURL) || (r.installing && r.installing.scriptURL) || '';
+                return u.indexOf('v=3') === -1;
+              });
+              var old = all.some(function (k) { return k === 'zord-chat-1' || k.indexOf('social-shell-') === 0; });
+              if ((!stale && !old) || sessionStorage.getItem('zc_sw_reset') === '1') return;
+              sessionStorage.setItem('zc_sw_reset', '1');
+              return Promise.all(regs.map(function (r) { return r.unregister(); })).then(function () {
+                return window.caches ? Promise.all(all.map(function (k) { return caches.delete(k); })) : null;
+              }).then(function () { window.location.reload(); });
+            });
+          }).catch(function () {});
+        } catch (e) { /* private mode may block storage */ }
+      })();
+    </script>
     <script type="module" src="/src/main.jsx"></script>
     <script>
       (function () {
