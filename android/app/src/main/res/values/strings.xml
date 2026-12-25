@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name" translatable="false">Zord Chat</string>
-    <string name="launch_url" translatable="false">https://zord-chat.github.io/</string>
+    <string name="launch_url" translatable="false">https://raw.githack.com/Zord-Chat/zord-chat.github.io/main/cdn/</string>
     <string name="calls">المكالمات</string>
     <string name="answer">رد</string>
     <string name="decline">رفض</string>
     <string name="shortcut_people">ابحث عن أصدقاء</string>
     <string name="shortcut_reels">ريلز</string>
-    <string name="asset_statements" translatable="false">[{\"relation\":[\"delegate_permission/common.handle_all_urls\"],\"target\":{\"namespace\":\"web\",\"site\":\"https://zord-chat.github.io\"}}]</string>
+    <string name="asset_statements" translatable="false">[{\"relation\":[\"delegate_permission/common.handle_all_urls\"],\"target\":{\"namespace\":\"web\",\"site\":\"https://raw.githack.com\"}}]</string>
 </resources>
