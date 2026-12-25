@@ -20,6 +20,7 @@ function AndroidApp() {
 
 function Inside() {
   const { user, isLoadingAuth, recovering } = useAuth();
+  const L = useText();
   const navigate = useNavigate();
   useFreshBuild();
   useEffect(() => {
@@ -27,7 +28,7 @@ function Inside() {
     navigator.serviceWorker?.addEventListener('message', go);
     return () => navigator.serviceWorker?.removeEventListener('message', go);
   }, [navigate]);
-  if (isLoadingAuth) return <div role="status" className="grid min-h-dvh place-items-center"><Mark size={84} className="zc-splash" /></div>;
+  if (isLoadingAuth) return <div role="status" className="grid min-h-dvh place-items-center gap-4"><Mark size={84} className="zc-splash" /><p className="text-sm text-muted-foreground">{L('جارٍ الاتصال…', 'Connecting…')}</p></div>;
   if (!user || recovering) return <SignIn key={recovering ? 'new' : 'in'} />;
   return <><Social settings={<AndroidApp />} /><SocialHost key={user.id} userId={user.id} /></>;
 }
