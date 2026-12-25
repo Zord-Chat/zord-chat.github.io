@@ -1,6 +1,6 @@
 /* Zord Chat's service worker. Its folder is its scope. */
 const BASE = new URL('./', self.location).pathname;
-const SHELL = 'zord-chat-1';
+const SHELL = 'zord-chat-2';
 // The page and the files it names are kept at once, so even the first visit opens offline later.
 async function keepShell() {
   const cache = await caches.open(SHELL);
@@ -11,7 +11,7 @@ async function keepShell() {
   await Promise.all(names.map((n) => n.split('"')[1]).filter((u) => u.startsWith(`${BASE}assets/`)).map((u) => cache.add(u).catch(() => {})));
 }
 self.addEventListener('install', (e) => e.waitUntil(keepShell().catch(() => {}).then(() => self.skipWaiting())));
-self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((all) => Promise.all(all.filter((k) => k.startsWith('social-shell-')).map((k) => caches.delete(k)))).then(() => self.clients.claim())));
+self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((all) => Promise.all(all.filter((k) => k !== SHELL).map((k) => caches.delete(k)))).then(() => self.clients.claim())));
 
 // Live pages first; the kept copy only when the network is gone.
 self.addEventListener('fetch', (event) => {
