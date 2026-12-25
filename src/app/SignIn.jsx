@@ -5,7 +5,7 @@ import GoogleIcon from '@/components/GoogleIcon';
 import { field, plain, solid, useText } from '@/components/social/ui';
 import { useAuth } from '@/lib/AuthContext';
 import { setLang } from '@/lib/i18n';
-import { STANDALONE } from '@/lib/social/base';
+import { INAPP, STANDALONE } from '@/lib/social/base';
 import { Download } from 'lucide-react';
 import Mark from './Mark';
 
@@ -50,12 +50,19 @@ export default function SignIn() {
   const act = { in: L('دخول', 'Sign in'), up: L('إنشاء الحساب', 'Create account'), code: L('تأكيد', 'Confirm'), forgot: L('إرسال الرابط', 'Send link'), new: L('حفظ', 'Save') }[mode];
   return (
     <main dir={L.dir} className="flex min-h-dvh flex-col font-cairo text-foreground md:grid md:grid-cols-[1.1fr_1fr]">
-      <section className="relative overflow-hidden px-6 pb-3 text-white md:flex md:flex-col md:justify-end md:bg-primary md:px-[5vw] md:pb-[9vh]" style={{ paddingTop: 'calc(var(--safe-top) + 40px)' }}>
-        <Mark size={620} className="pointer-events-none absolute hidden opacity-[0.16] md:-end-40 md:block md:-top-24 md:h-[86vh] md:w-[86vh]" first="currentColor" />
-        <Mark size={64} className="relative md:hidden" />
-        <h1 dir="ltr" className="relative mt-4 text-[40px] font-black leading-none md:text-[clamp(56px,6.6vw,112px)]" style={{ textAlign: L.dir === 'rtl' ? 'right' : 'left' }}>Zordia</h1>
-        <p className="relative mt-3 max-w-[26ch] text-[16px] leading-relaxed text-white/85 md:text-[21px] md:text-white">{L('محادثات ومكالمات وقصص وريلز مع أصدقائك', 'Chats, calls, stories and reels with your friends')}</p>
-        {STANDALONE && <a href="/zord-chat.apk" download className="relative mt-5 inline-flex min-h-11 w-fit items-center gap-2 rounded-xl bg-white/15 px-4 text-[14px] font-bold text-white transition-colors hover:bg-white/25 md:bg-white/20"><Download size={17} aria-hidden />{L('تحميل التطبيق لأندرويد', 'Download the Android app')}</a>}
+      <section className="relative overflow-hidden px-6 pb-5 text-white md:flex md:flex-col md:justify-end md:bg-primary md:px-[5vw] md:pb-[9vh]" style={{ paddingTop: 'calc(var(--safe-top) + 26px)' }}>
+        <span aria-hidden className="pointer-events-none absolute -top-28 start-1/2 h-[380px] w-[380px] -translate-x-1/2 rounded-full bg-primary/25 blur-[90px] md:hidden" />
+        <Mark size={620} className="pointer-events-none absolute hidden opacity-[0.14] md:-end-40 md:block md:-top-24 md:h-[86vh] md:w-[86vh]" />
+        <div className="relative flex items-center gap-3.5 md:hidden">
+          <Mark size={58} />
+          <div className="min-w-0">
+            <h1 dir="ltr" className="text-[34px] font-black leading-none tracking-tight">Zordia</h1>
+            <p className="mt-1 text-[13.5px] leading-snug text-white/65">{L('محادثات ومكالمات وقصص وريلز', 'Chats, calls, stories and reels')}</p>
+          </div>
+        </div>
+        <h1 dir="ltr" className="relative mt-4 hidden text-[clamp(56px,6.6vw,112px)] font-black leading-none tracking-tight md:block" style={{ textAlign: L.dir === 'rtl' ? 'right' : 'left' }}>Zordia</h1>
+        <p className="relative mt-3 hidden max-w-[26ch] text-[21px] leading-relaxed text-white md:block">{L('محادثات ومكالمات وقصص وريلز مع أصدقائك', 'Chats, calls, stories and reels with your friends')}</p>
+        {STANDALONE && !INAPP && <a href="zord-chat.apk" download className="relative mt-4 inline-flex min-h-11 w-fit items-center gap-2 rounded-xl bg-white/12 px-4 text-[13.5px] font-bold text-white ring-1 ring-inset ring-white/15 transition-colors hover:bg-white/20 md:mt-5 md:bg-white/20"><Download size={17} aria-hidden />{L('تحميل التطبيق لأندرويد', 'Download the Android app')}</a>}
       </section>
       <section className="flex flex-1 flex-col px-6 pb-8 pt-7 md:justify-center md:px-[5vw]">
         <form onSubmit={submit} className="w-full max-w-[420px] space-y-3">

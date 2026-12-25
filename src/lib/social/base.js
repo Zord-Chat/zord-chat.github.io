@@ -4,6 +4,8 @@ import brand from './brand.json';
 // Zordia, whose page carries data-social-app. This folder,
 // components/social and pages/Social.jsx are the same files in both projects.
 export const STANDALONE = typeof document !== 'undefined' && 'socialApp' in document.documentElement.dataset;
+/** True when the page is served from inside the Android APK. */
+export const INAPP = /appassets\.androidplatform\.net/.test(location.host);
 /** Zordia's name and address. */
 export const APP = { name: brand.name, href: brand.url };
 /** My Zord's address, seen from Zordia. */

@@ -6,50 +6,67 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
-import android.webkit.WebViewClient;
+import androidx.webkit.WebViewAssetLoader;
+import androidx.webkit.WebViewClientCompat;
+import java.io.IOException;
 
 /**
- * Loads the reachable mirror directly. This is the path that worked in 1.1.3;
- * the custom-tab launcher is bypassed because the original domain is blocked on
- * the phone's network.
+ * Serves the site from inside the APK, so a blocked domain or a proxy warning page
+ * cannot stop it from opening, and the first screen never waits for the network.
  */
 public class MirrorWebViewActivity extends Activity {
-    private static final String MIRROR = "https://rawcdn.githack.com/Zord-Chat/zord-chat.github.io/main/cdn/";
+    private static final String HOST = "appassets.androidplatform.net";
+    private static final String HOME = "https://" + HOST + "/assets/site/index.html";
     private WebView web;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        final WebViewAssetLoader loader = new WebViewAssetLoader.Builder()
+                .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this))
+                .build();
         web = new WebView(this);
         WebSettings settings = web.getSettings();
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
         settings.setDatabaseEnabled(true);
-        settings.setCacheMode(WebSettings.LOAD_CACHE_ELSE_NETWORK);
         settings.setMediaPlaybackRequiresUserGesture(false);
         settings.setLoadWithOverviewMode(true);
         settings.setUseWideViewPort(true);
         web.setWebChromeClient(new WebChromeClient());
-        web.setWebViewClient(new WebViewClient() {
+        web.setWebViewClient(new WebViewClientCompat() {
+            @Override
+            public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+                Uri url = request.getUrl();
+                WebResourceResponse found = loader.shouldInterceptRequest(url);
+                if (found == null && HOST.equals(url.getHost()) && request.isForMainFrame()) found = page();
+                return found;
+            }
+
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
-                Uri url = request.getUrl();
-                String host = url.getHost();
-                if (host != null && host.endsWith("githack.com")) return false;
+                String host = request.getUrl().getHost();
+                if (host != null && (host.equals(HOST) || host.endsWith("supabase.co"))) return false;
                 try {
-                    startActivity(new Intent(Intent.ACTION_VIEW, url));
+                    startActivity(new Intent(Intent.ACTION_VIEW, request.getUrl()));
                 } catch (Exception ignored) {
                 }
                 return true;
             }
         });
         setContentView(web);
-        // A daily cache key: the page is never older than a day, while the
-        // hashed assets under cdn/ always match the page that asks for them.
-        String day = new java.text.SimpleDateFormat("yyyyMMdd", java.util.Locale.US).format(new java.util.Date());
-        web.loadUrl(MIRROR + "?d=" + day);
+        web.loadUrl(HOME);
+    }
+
+    private WebResourceResponse page() {
+        try {
+            return new WebResourceResponse("text/html", "utf-8", getAssets().open("site/index.html"));
+        } catch (IOException e) {
+            return null;
+        }
     }
 
     @Override
