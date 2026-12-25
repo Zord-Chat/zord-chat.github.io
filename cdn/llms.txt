@@ -1,17 +1,17 @@
-# Zord
+# Zordia
 
-> Zord (زورد شات) شبكة تواصل عربية: محادثات فردية وجماعية، مكالمات صوتية ومرئية، قصص وريلز، منشورات وتغذية، وأشخاص ومتابعة — بنفس حساب My Zord. الموقع: https://zord-chat.github.io/
+> Zordia (زورديا) شبكة تواصل عربية: محادثات فردية وجماعية، مكالمات صوتية ومرئية، قصص وريلز، منشورات وتغذية، وأشخاص ومتابعة — بنفس حساب My Zord. الموقع: https://zord-chat.github.io/
 
-Zord is an Arabic-first social app from the Zord family: chats, voice/video calls, stories, reels, posts, a feed, people/following, alerts and per-title talks. It shares one account and one database with My Zord, and the same pages also run as the Social section inside My Zord. The web app is Arabic (RTL) with an English translation, installable as a PWA, and there is an Android app (APK, version 1.1.2).
+Zordia is an Arabic-first social app from the Zord family: chats, voice/video calls, stories, reels, posts, a feed, people/following, alerts and per-title talks. It shares one account and one database with My Zord, and the same pages also run as the Social section inside My Zord. The web app is Arabic (RTL) with an English translation, installable as a PWA, and there is an Android app (APK, version 1.1.13).
 
 - الموقع الرسمي: https://zord-chat.github.io/
 - تطبيق أندرويد (APK): https://zord-chat.github.io/zord-chat.apk
 - My Zord (الحساب مشترك): https://lordzsx.github.io/
-- Zord Browser: https://zord-browser.github.io/
+- Zord Web: https://zord-browser.github.io/
 
 ## فكرة المشروع (Idea)
 
-Zord تطبيق مجتمعي يجمع ما يحتاجه المستخدم للتواصل حول الأنمي والمانجا والأفلام وأصدقائه في مكان واحد:
+Zordia تطبيق مجتمعي يجمع ما يحتاجه المستخدم للتواصل حول الأنمي والمانجا والأفلام وأصدقائه في مكان واحد:
 
 - محادثات فردية وجماعية مع ردود وتفاعلات وملاحظات صوتية.
 - مكالمات صوتية ومرئية مباشرة بين الأجهزة.
