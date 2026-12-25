@@ -2,7 +2,7 @@
 
 > Zord Chat (زورد شات) شبكة تواصل عربية: محادثات فردية وجماعية، مكالمات صوتية ومرئية، قصص وريلز، منشورات وتغذية، وأشخاص ومتابعة — بنفس حساب My Zord. الموقع: https://zord-chat.github.io/
 
-Zord Chat is an Arabic-first social app from the Zord family: chats, voice/video calls, stories, reels, posts, a feed, people/following, alerts and per-title talks. It shares one account and one database with My Zord, and the same pages also run as the Social section inside My Zord. The web app is Arabic (RTL) with an English translation, installable as a PWA, and there is an Android app (APK, version 1.1.0).
+Zord Chat is an Arabic-first social app from the Zord family: chats, voice/video calls, stories, reels, posts, a feed, people/following, alerts and per-title talks. It shares one account and one database with My Zord, and the same pages also run as the Social section inside My Zord. The web app is Arabic (RTL) with an English translation, installable as a PWA, and there is an Android app (APK, version 1.1.1).
 
 - الموقع الرسمي: https://zord-chat.github.io/
 - تطبيق أندرويد (APK): https://zord-chat.github.io/zord-chat.apk
@@ -108,7 +108,7 @@ Zord Chat تطبيق مجتمعي يجمع ما يحتاجه المستخدم ل
 - React 18، Vite 6، Tailwind CSS، framer-motion، react-router-dom.
 - Supabase (Auth + Postgres + Edge Functions)، WebRTC، Web Push، Service Worker.
 - GitHub Pages يستضيف `main`؛ الصفحات العميقة تُخدَم عبر `404.html` (نفس التطبيق).
-- تطبيق أندرويد بمُعرّف `io.github.zordchat.app` (versionName 1.1.0).
+- تطبيق أندرويد بمُعرّف `io.github.zordchat.app` (versionName 1.1.1).
 
 ## الخصوصية (Privacy)
 
