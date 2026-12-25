@@ -1,8 +1,8 @@
-# Zord Chat
+# Zord
 
-> Zord Chat (زورد شات) شبكة تواصل عربية: محادثات فردية وجماعية، مكالمات صوتية ومرئية، قصص وريلز، منشورات وتغذية، وأشخاص ومتابعة — بنفس حساب My Zord. الموقع: https://zord-chat.github.io/
+> Zord (زورد شات) شبكة تواصل عربية: محادثات فردية وجماعية، مكالمات صوتية ومرئية، قصص وريلز، منشورات وتغذية، وأشخاص ومتابعة — بنفس حساب My Zord. الموقع: https://zord-chat.github.io/
 
-Zord Chat is an Arabic-first social app from the Zord family: chats, voice/video calls, stories, reels, posts, a feed, people/following, alerts and per-title talks. It shares one account and one database with My Zord, and the same pages also run as the Social section inside My Zord. The web app is Arabic (RTL) with an English translation, installable as a PWA, and there is an Android app (APK, version 1.1.2).
+Zord is an Arabic-first social app from the Zord family: chats, voice/video calls, stories, reels, posts, a feed, people/following, alerts and per-title talks. It shares one account and one database with My Zord, and the same pages also run as the Social section inside My Zord. The web app is Arabic (RTL) with an English translation, installable as a PWA, and there is an Android app (APK, version 1.1.2).
 
 - الموقع الرسمي: https://zord-chat.github.io/
 - تطبيق أندرويد (APK): https://zord-chat.github.io/zord-chat.apk
@@ -11,7 +11,7 @@ Zord Chat is an Arabic-first social app from the Zord family: chats, voice/video
 
 ## فكرة المشروع (Idea)
 
-Zord Chat تطبيق مجتمعي يجمع ما يحتاجه المستخدم للتواصل حول الأنمي والمانجا والأفلام وأصدقائه في مكان واحد:
+Zord تطبيق مجتمعي يجمع ما يحتاجه المستخدم للتواصل حول الأنمي والمانجا والأفلام وأصدقائه في مكان واحد:
 
 - محادثات فردية وجماعية مع ردود وتفاعلات وملاحظات صوتية.
 - مكالمات صوتية ومرئية مباشرة بين الأجهزة.
@@ -54,7 +54,7 @@ Zord Chat تطبيق مجتمعي يجمع ما يحتاجه المستخدم ل
 - منشور `https://zord-chat.github.io/post/{id}` — صفحة منشور وتعليقاته.
 - وسم `https://zord-chat.github.io/tag/{tag}` — كل المنشورات المرتبطة بوسم.
 - نقاش عمل `https://zord-chat.github.io/talk/{id}` — نقاش أنمي/مانجا/فيلم مع إخفاء الحرق.
-- شاشة الدخول — حساب واحد يفتح Zord Chat وMy Zord (تسجيل/دخول/استعادة/Google إن توفّر).
+- شاشة الدخول — حساب واحد يفتح Zord وMy Zord (تسجيل/دخول/استعادة/Google إن توفّر).
 
 ## الميزات بالتفصيل (Features)
 
@@ -128,7 +128,7 @@ Zord Chat تطبيق مجتمعي يجمع ما يحتاجه المستخدم ل
 
 - التطبيق SPA على GitHub Pages؛ كل المسارات تُخدَم عبر `index.html`/`404.html`. عند تعطيل JavaScript تظهر صفحة `<noscript>` نصّية تشرح التطبيق وروابطه.
 - الحساب مطلوب لاستخدام التطبيق؛ شاشة الدخول تسبق بقية الصفحات.
-- Zord Chat و«قسم التواصل» في My Zord يشتركان في قاعدة البيانات والصفحات؛ نفس المحتوى يظهر في المكانين.
+- Zord و«قسم التواصل» في My Zord يشتركان في قاعدة البيانات والصفحات؛ نفس المحتوى يظهر في المكانين.
 - الأسماء العربية: المحادثات، التغذية، ريلز، الأشخاص، التنبيهات، الإعدادات.
 
 ## Optional
