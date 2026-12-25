@@ -11,5 +11,14 @@ window.addEventListener('vite:preloadError', (event) => {
   sessionStorage.setItem('zc_reload_at', String(Date.now()));
   window.location.reload();
 });
-if ('serviceWorker' in navigator && import.meta.env.PROD) window.addEventListener('load', () => { navigator.serviceWorker.register(`${BASE}sw.js`).catch(() => {}); });
+if ('serviceWorker' in navigator && import.meta.env.PROD) {
+  const hadController = !!navigator.serviceWorker.controller;
+  window.addEventListener('load', () => { navigator.serviceWorker.register(`${BASE}sw.js?v=3`).catch(() => {}); });
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    // Only a page that an older worker controlled needs one takeover reload.
+    if (!hadController || sessionStorage.getItem('zc_sw_takeover') === '1') return;
+    sessionStorage.setItem('zc_sw_takeover', '1');
+    window.location.reload();
+  });
+}
 ReactDOM.createRoot(document.getElementById('root')).render(<App />);

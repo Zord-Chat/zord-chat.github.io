@@ -1,5 +1,6 @@
 import path from 'node:path';
 import react from '@vitejs/plugin-react';
+import legacy from '@vitejs/plugin-legacy';
 import { defineConfig, loadEnv } from 'vite';
 
 export default defineConfig(({ command, mode }) => {
@@ -10,10 +11,17 @@ export default defineConfig(({ command, mode }) => {
   return {
     base,
     logLevel: 'error',
-    plugins: [react(), { name: 'address', transformIndexHtml: (html) => html.replaceAll('%HOME%', origin + base) }],
+    plugins: [
+      react(),
+      legacy({
+        targets: ['chrome >= 64', 'samsung >= 8', 'android >= 6', 'ios >= 12', 'safari >= 12'],
+        modernPolyfills: true,
+      }),
+      { name: 'address', transformIndexHtml: (html) => html.replaceAll('%HOME%', origin + base) },
+    ],
     define: { __BUILD__: JSON.stringify(process.env.ZC_BUILD || String(Date.now())) },
     resolve: { alias: { '@': path.resolve(__dirname, 'src') } },
     server: { port: 5210, host: 'localhost' },
-    build: { chunkSizeWarningLimit: 1200 },
+    build: { target: 'es2017', chunkSizeWarningLimit: 1200 },
   };
 });
