@@ -2,12 +2,12 @@
 <shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
     <shortcut android:shortcutId="people" android:enabled="true" android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/shortcut_people">
         <intent android:action="android.intent.action.VIEW" android:targetPackage="io.github.zordchat.app"
-            android:targetClass="com.google.androidbrowserhelper.trusted.LauncherActivity"
+            android:targetClass="io.github.zordchat.app.ZordLauncherActivity"
             android:data="https://zord-chat.github.io/people" />
     </shortcut>
     <shortcut android:shortcutId="reels" android:enabled="true" android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/shortcut_reels">
         <intent android:action="android.intent.action.VIEW" android:targetPackage="io.github.zordchat.app"
-            android:targetClass="com.google.androidbrowserhelper.trusted.LauncherActivity"
+            android:targetClass="io.github.zordchat.app.ZordLauncherActivity"
             android:data="https://zord-chat.github.io/reels" />
     </shortcut>
 </shortcuts>
