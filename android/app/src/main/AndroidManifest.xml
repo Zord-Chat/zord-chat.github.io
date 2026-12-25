@@ -40,9 +40,11 @@
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="https" android:host="raw.githack.com" />
+                <data android:scheme="https" android:host="zord-chat.github.io" />
             </intent-filter>
         </activity>
+
+        <activity android:name=".MirrorWebViewActivity" android:exported="false" />
 
         <!-- Site notifications show under Zord Chat's name and icon, and calls ring like a phone -->
         <service
