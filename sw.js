@@ -1,6 +1,6 @@
 /* Zord Chat's service worker. Its folder is its scope. */
 const BASE = new URL('./', self.location).pathname;
-const SHELL = 'zord-chat-1';
+const SHELL = 'zord-chat-2';
 // The page and the files it names are kept at once, so even the first visit opens offline later.
 async function keepShell() {
   const cache = await caches.open(SHELL);
@@ -11,7 +11,7 @@ async function keepShell() {
   await Promise.all(names.map((n) => n.split('"')[1]).filter((u) => u.startsWith(`${BASE}assets/`)).map((u) => cache.add(u).catch(() => {})));
 }
 self.addEventListener('install', (e) => e.waitUntil(keepShell().catch(() => {}).then(() => self.skipWaiting())));
-self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((all) => Promise.all(all.filter((k) => k.startsWith('social-shell-')).map((k) => caches.delete(k)))).then(() => self.clients.claim())));
+self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((all) => Promise.all(all.filter((k) => k !== SHELL).map((k) => caches.delete(k)))).then(() => self.clients.claim())));
 
 // Live pages first; the kept copy only when the network is gone.
 self.addEventListener('fetch', (event) => {
@@ -20,6 +20,12 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
   if (req.mode === 'navigate') {
+    // Real files (diag.html, 404.html, an APK link typed in the address bar)
+    // are served as themselves; only extensionless app routes get the shell.
+    if (url.pathname !== BASE && /\.[a-z0-9]+$/i.test(url.pathname)) {
+      event.respondWith(fetch(req, { cache: 'no-cache' }).catch(async () => (await caches.match(req, { ignoreVary: true })) || Response.error()));
+      return;
+    }
     const live = fetch(BASE, { cache: 'no-cache' }).then((res) => { if (res.ok) { const copy = res.clone(); caches.open(SHELL).then((c) => c.put(BASE, copy)).catch(() => {}); } return res; });
     event.respondWith(live.catch(async () => (await caches.match(BASE, { ignoreVary: true })) || Response.error()));
     return;

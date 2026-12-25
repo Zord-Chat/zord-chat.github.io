@@ -1,6 +1,8 @@
 <!doctype html>
 <html lang="ar" dir="rtl" data-social-app>
   <head>
+    <script type="module" crossorigin src="/assets/polyfills-Y7DlTKJ9.js"></script>
+
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Zord Chat</title>
@@ -23,8 +25,10 @@
     <meta property="og:description" content="محادثات ومكالمات وقصص وريلز مع أصدقائك" />
     <meta property="og:url" content="https://zord-chat.github.io/" />
     <meta property="og:image" content="https://zord-chat.github.io/icon-512.png" />
-    <script type="module" crossorigin src="/assets/index-C7EP2_Mr.js"></script>
-    <link rel="stylesheet" crossorigin href="/assets/index-KB2GgyDx.css">
+    <script type="module" crossorigin src="/assets/index-CJTR9vkD.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-D7BzJ226.css">
+    <script type="module">import.meta.url;import("_").catch(()=>1);(async function*(){})().next();if(location.protocol!="file:"){window.__vite_is_modern_browser=true}</script>
+    <script type="module">!function(){if(window.__vite_is_modern_browser===true)return;console.warn("vite: loading legacy chunks, syntax error above and the same error below should be ignored");var e=document.getElementById("vite-legacy-polyfill");if(!e||"SCRIPT"!=e.tagName)for(var t=document.getElementsByTagName("script"),n=t.length;n--;){if(t[n].id=='vite-legacy-polyfill'){e=t[n];break}}var s=document.createElement("script");s.src=e.src,s.onload=function(){!function(){var e=document.getElementById('vite-legacy-entry');if(!e||"SCRIPT"!=e.tagName)for(var t=document.getElementsByTagName("script"),n=t.length;n--;){if(t[n].id=='vite-legacy-entry'){e=t[n];break}}System.import(e.getAttribute('data-src'))}()},document.body.appendChild(s)}();</script>
   </head>
   <body>
     <div id="root">
@@ -150,6 +154,28 @@
     </noscript>
     <script>
       (function () {
+        try {
+          if (!('serviceWorker' in navigator)) return;
+          navigator.serviceWorker.getRegistrations().then(function (regs) {
+            var keys = window.caches ? caches.keys() : Promise.resolve([]);
+            return keys.then(function (all) {
+              var stale = regs.some(function (r) {
+                var u = (r.active && r.active.scriptURL) || (r.waiting && r.waiting.scriptURL) || (r.installing && r.installing.scriptURL) || '';
+                return u.indexOf('v=3') === -1;
+              });
+              var old = all.some(function (k) { return k === 'zord-chat-1' || k.indexOf('social-shell-') === 0; });
+              if ((!stale && !old) || sessionStorage.getItem('zc_sw_reset') === '1') return;
+              sessionStorage.setItem('zc_sw_reset', '1');
+              return Promise.all(regs.map(function (r) { return r.unregister(); })).then(function () {
+                return window.caches ? Promise.all(all.map(function (k) { return caches.delete(k); })) : null;
+              }).then(function () { window.location.reload(); });
+            });
+          }).catch(function () {});
+        } catch (e) { /* private mode may block storage */ }
+      })();
+    </script>
+    <script>
+      (function () {
         if (!Object.hasOwn) Object.hasOwn = function (o, k) { return Object.prototype.hasOwnProperty.call(o, k); };
         if (!Array.prototype.at) Array.prototype.at = function (n) { n = Math.trunc(n) || 0; if (n < 0) n += this.length; return n < 0 || n >= this.length ? undefined : this[n]; };
         try {
@@ -169,5 +195,8 @@
         }, 12000);
       })();
     </script>
+    <script nomodule>!function(){var e=document,t=e.createElement("script");if(!("noModule"in t)&&"onbeforeload"in t){var n=!1;e.addEventListener("beforeload",(function(e){if(e.target===t)n=!0;else if(!e.target.hasAttribute("nomodule")||!n)return;e.preventDefault()}),!0),t.type="module",t.src=".",e.head.appendChild(t),t.remove()}}();</script>
+    <script nomodule crossorigin id="vite-legacy-polyfill" src="/assets/polyfills-legacy-DEfVYoSI.js"></script>
+    <script nomodule crossorigin id="vite-legacy-entry" data-src="/assets/index-legacy-BeOO6zBe.js">!function(){var e=document.getElementById('vite-legacy-entry');if(!e||"SCRIPT"!=e.tagName)for(var t=document.getElementsByTagName("script"),n=t.length;n--;){if(t[n].id=='vite-legacy-entry'){e=t[n];break}}System.import(e.getAttribute('data-src'))}()</script>
   </body>
 </html>
