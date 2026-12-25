@@ -1,0 +1,47 @@
+{
+  "id": "/Zord-Chat/zord-chat.github.io/main/v113/",
+  "name": "Zordia",
+  "short_name": "Zordia",
+  "description": "محادثات ومكالمات وقصص وريلز مع أصدقائك",
+  "start_url": "/Zord-Chat/zord-chat.github.io/main/v113/",
+  "scope": "/Zord-Chat/zord-chat.github.io/main/v113/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#000000",
+  "theme_color": "#000000",
+  "dir": "rtl",
+  "lang": "ar",
+  "categories": [
+    "social"
+  ],
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "ابحث عن أصدقاء",
+      "url": "/Zord-Chat/zord-chat.github.io/main/v113/people"
+    },
+    {
+      "name": "ريلز",
+      "url": "/Zord-Chat/zord-chat.github.io/main/v113/reels"
+    }
+  ]
+}
