@@ -3,6 +3,7 @@
 // shared pages import.
 import { createClient } from '@supabase/supabase-js';
 import brand from '@/lib/social/brand.json';
+import { INAPP } from '@/lib/social/base';
 
 const URL_ = import.meta.env.VITE_SUPABASE_URL;
 const KEY = import.meta.env.VITE_SUPABASE_ANON_KEY;
@@ -22,7 +23,8 @@ function check({ data, error }) {
 /* Google and e-mail links come back through My Zord's /zordchat/, which the
    server already trusts and which passes on nothing but a one-time code. Only
    the browser that asked holds the other half of that code. */
-const back = () => (window.location.protocol === 'https:' ? `${brand.home}/zordchat/` : window.location.origin + import.meta.env.BASE_URL);
+// Inside the APK the site is served locally, so the sign-in round trip must come back there.
+const back = () => (window.location.protocol === 'https:' && !INAPP ? `${brand.home}/zordchat/` : window.location.origin + import.meta.env.BASE_URL);
 
 export const account = {
   async me() {
