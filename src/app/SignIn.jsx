@@ -5,11 +5,13 @@ import GoogleIcon from '@/components/GoogleIcon';
 import { field, plain, solid, useText } from '@/components/social/ui';
 import { useAuth } from '@/lib/AuthContext';
 import { setLang } from '@/lib/i18n';
+import { STANDALONE } from '@/lib/social/base';
+import { Download } from 'lucide-react';
 import Mark from './Mark';
 
 const strong = (p) => p.length >= 8 && /[A-Za-z]/.test(p) && /\d/.test(p);
 
-/** One account opens Zord Chat and My Zord. */
+/** One account opens Zordia and My Zord. */
 export default function SignIn() {
   const L = useText();
   const { recovering, recovered } = useAuth();
@@ -51,8 +53,9 @@ export default function SignIn() {
       <section className="relative overflow-hidden px-6 pb-3 text-white md:flex md:flex-col md:justify-end md:bg-primary md:px-[5vw] md:pb-[9vh]" style={{ paddingTop: 'calc(var(--safe-top) + 40px)' }}>
         <Mark size={620} className="pointer-events-none absolute hidden opacity-[0.16] md:-end-40 md:block md:-top-24 md:h-[86vh] md:w-[86vh]" first="currentColor" />
         <Mark size={64} className="relative md:hidden" />
-        <h1 dir="ltr" className="relative mt-4 text-[40px] font-black leading-none md:text-[clamp(56px,6.6vw,112px)]" style={{ textAlign: L.dir === 'rtl' ? 'right' : 'left' }}>Zord Chat</h1>
+        <h1 dir="ltr" className="relative mt-4 text-[40px] font-black leading-none md:text-[clamp(56px,6.6vw,112px)]" style={{ textAlign: L.dir === 'rtl' ? 'right' : 'left' }}>Zordia</h1>
         <p className="relative mt-3 max-w-[26ch] text-[16px] leading-relaxed text-white/85 md:text-[21px] md:text-white">{L('محادثات ومكالمات وقصص وريلز مع أصدقائك', 'Chats, calls, stories and reels with your friends')}</p>
+        {STANDALONE && <a href="/zord-chat.apk" download className="relative mt-5 inline-flex min-h-11 w-fit items-center gap-2 rounded-xl bg-white/15 px-4 text-[14px] font-bold text-white transition-colors hover:bg-white/25 md:bg-white/20"><Download size={17} aria-hidden />{L('تحميل التطبيق لأندرويد', 'Download the Android app')}</a>}
       </section>
       <section className="flex flex-1 flex-col px-6 pb-8 pt-7 md:justify-center md:px-[5vw]">
         <form onSubmit={submit} className="w-full max-w-[420px] space-y-3">

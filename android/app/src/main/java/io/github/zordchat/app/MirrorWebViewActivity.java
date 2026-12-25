@@ -16,7 +16,7 @@ import android.webkit.WebViewClient;
  * the phone's network.
  */
 public class MirrorWebViewActivity extends Activity {
-    private static final String MIRROR = "https://rawcdn.githack.com/Zord-Chat/zord-chat.github.io/main/v115/";
+    private static final String MIRROR = "https://rawcdn.githack.com/Zord-Chat/zord-chat.github.io/main/cdn/";
     private WebView web;
 
     @Override
@@ -37,7 +37,7 @@ public class MirrorWebViewActivity extends Activity {
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 Uri url = request.getUrl();
                 String host = url.getHost();
-                if (host != null && host.endsWith("raw.githack.com")) return false;
+                if (host != null && host.endsWith("githack.com")) return false;
                 try {
                     startActivity(new Intent(Intent.ACTION_VIEW, url));
                 } catch (Exception ignored) {
@@ -46,7 +46,10 @@ public class MirrorWebViewActivity extends Activity {
             }
         });
         setContentView(web);
-        web.loadUrl(MIRROR);
+        // A daily cache key: the page is never older than a day, while the
+        // hashed assets under cdn/ always match the page that asks for them.
+        String day = new java.text.SimpleDateFormat("yyyyMMdd", java.util.Locale.US).format(new java.util.Date());
+        web.loadUrl(MIRROR + "?d=" + day);
     }
 
     @Override

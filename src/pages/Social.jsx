@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { APP, STANDALONE, at, net } from '@/lib/social/base';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Bell, Clapperboard, MessageCircle, Newspaper, Search, Settings } from 'lucide-react';
+import { Bell, Clapperboard, Download, MessageCircle, Newspaper, Search, Settings } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 import PageHead from '@/components/PageHead';
 import { useAuth } from '@/lib/AuthContext';
@@ -23,7 +23,7 @@ import SettingsView from '@/components/social/SettingsView';
 import { Avatar, Busy, Failed, useText } from '@/components/social/ui';
 import '@/components/social/social.css';
 
-/** /social in My Zord, and the whole of Zord Chat: the same pages with the same look. */
+/** /social in My Zord, and the whole of Zordia: the same pages with the same look. */
 export default function Social({ settings }) {
   const L = useText();
   const { user } = useAuth();
@@ -68,6 +68,7 @@ function Top({ view, me }) {
   return (
     <PageHead title={titleOf(view, L)} side={(
       <div className="flex items-center gap-2">
+        {STANDALONE && <a href="/zord-chat.apk" download aria-label={L('تحميل التطبيق', 'Download the app')} className={act(false)}><Download size={19} /></a>}
         <Link to={at('/people')} aria-label={L('البحث عن أشخاص', 'Find people')} className={act(view === 'people')}><Search size={19} /></Link>
         <Link to={at('/alerts')} aria-label={badge.alerts ? L(`التنبيهات، ${badge.alerts} جديدة`, `Alerts, ${badge.alerts} new`) : L('التنبيهات', 'Alerts')} className={act(view === 'alerts')}><Bell size={19} /><Dot n={badge.alerts} /></Link>
         {view === 'u' || view === 'settings' ? <Link to={at('/settings')} aria-label={L('إعدادات التواصل', 'Social settings')} className={act(view === 'settings')}><Settings size={19} /></Link>
