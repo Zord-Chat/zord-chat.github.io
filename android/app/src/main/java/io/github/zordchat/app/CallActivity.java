@@ -54,6 +54,7 @@ public class CallActivity extends Activity {
     public void onBackPressed() { moveTaskToBack(true); } // keeps ringing, as phones do
 
     private void take(Intent intent) {
+        if (intent == null) { finish(); return; }
         call = intent;
         if (call.getStringExtra("call") == null) { finish(); return; }
         if (call.getBooleanExtra("answer", false)) { answer(); return; }
@@ -66,7 +67,7 @@ public class CallActivity extends Activity {
     private void answer() {
         CallService.stop(this, call.getStringExtra("tag"), call.getIntExtra("id", 0));
         KeyguardManager lock = getSystemService(KeyguardManager.class);
-        if (Build.VERSION.SDK_INT >= 26 && lock.isKeyguardLocked()) {
+        if (Build.VERSION.SDK_INT >= 26 && lock != null && lock.isKeyguardLocked()) {
             lock.requestDismissKeyguard(this, new KeyguardManager.KeyguardDismissCallback() {
                 @Override public void onDismissSucceeded() { enter(); }
                 @Override public void onDismissCancelled() { finishAndRemoveTask(); }

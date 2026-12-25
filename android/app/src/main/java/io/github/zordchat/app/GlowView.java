@@ -25,7 +25,8 @@ final class GlowView extends View {
     GlowView(Context c, Bitmap face, String name) {
         super(c);
         this.face = face;
-        letter = name.isEmpty() ? "Z" : name.substring(0, name.offsetByCodePoints(0, 1));
+        String who = name == null ? "" : name;
+        letter = who.isEmpty() ? "Z" : who.substring(0, who.offsetByCodePoints(0, 1));
         red = c.getColor(R.color.zord) & 0xFFFFFF;
         beat.setDuration(BEAT); beat.setRepeatCount(ValueAnimator.INFINITE); beat.setInterpolator(null);
         beat.addUpdateListener(a -> invalidate());

@@ -39,6 +39,7 @@ public class CallService extends DelegationService {
 
     @Override
     public boolean onNotifyNotificationWithChannel(String tag, int id, Notification web, String channelName) {
+        if (web == null) return false;
         Matcher m = CALL.matcher(tag == null ? "" : tag);
         if (!m.find()) return super.onNotifyNotificationWithChannel(tag, id, web, channelName);
         if (!rings(web)) { // missed, or settled elsewhere
@@ -48,7 +49,12 @@ public class CallService extends DelegationService {
         if (!onAreNotificationsEnabled(channelName)) return false;
         // The site repeats a call for browsers that cannot ring; here it already does.
         if (tag.equals(ringing) && SystemClock.elapsedRealtime() - since < RING_MS) return true;
-        ring(tag, id, m.group(1), web);
+        try {
+            ring(tag, id, m.group(1), web);
+        } catch (RuntimeException broken) {
+            // A malformed web notification must never take the whole app down.
+            return super.onNotifyNotificationWithChannel(tag, id, web, channelName);
+        }
         return true;
     }
 
@@ -59,11 +65,13 @@ public class CallService extends DelegationService {
     }
 
     private void ring(String tag, int id, String call, Notification web) {
+        if (web.extras == null || web.actions == null || web.actions.length < 2 || web.actions[1] == null) return;
+        PendingIntent decline = web.actions[1].actionIntent;
+        if (decline == null) return;
         CharSequence title = web.extras.getCharSequence(Notification.EXTRA_TITLE);
         CharSequence text = web.extras.getCharSequence(Notification.EXTRA_TEXT);
         String name = title == null || title.length() == 0 ? getString(R.string.app_name) : title.toString();
         boolean video = text != null && (text.toString().contains("فيديو") || text.toString().toLowerCase().contains("video"));
-        PendingIntent decline = web.actions[1].actionIntent;
         Bitmap face = picture(web.getLargeIcon());
 
         Intent screen = new Intent(this, CallActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_USER_ACTION)
@@ -90,23 +98,28 @@ public class CallService extends DelegationService {
                 .setStyle(NotificationCompat.CallStyle.forIncomingCall(who.build(), decline, answer).setIsVideo(video))
                 .build();
         n.flags |= Notification.FLAG_INSISTENT; // keep ringing until it is settled
+        NotificationManager manager = getSystemService(NotificationManager.class);
+        if (manager == null) return;
         ringing = tag;
         since = SystemClock.elapsedRealtime();
-        getSystemService(NotificationManager.class).notify(tag, id, n);
+        manager.notify(tag, id, n);
     }
 
     /** Only a ringing call carries the site's two buttons, Answer then Decline. */
     private static boolean rings(Notification web) {
-        if (web.actions == null || web.actions.length < 2) return false;
+        if (web == null || web.actions == null || web.actions.length < 2) return false;
+        if (web.actions[0] == null || web.actions[1] == null) return false;
         String first = String.valueOf(web.actions[0].title);
         return first.equals("رد") || first.equals("Answer");
     }
 
     /** The call is settled: silence, and the full screen leaves too. */
     static void stop(Context context, String tag, int id) {
+        if (tag == null) return;
         ringing = null;
         CallActivity.close(tag);
-        context.getSystemService(NotificationManager.class).cancel(tag, id);
+        NotificationManager manager = context.getSystemService(NotificationManager.class);
+        if (manager != null) manager.cancel(tag, id);
     }
 
     /** By name: the phone remembers this address, and numbers change between versions. */
@@ -114,18 +127,21 @@ public class CallService extends DelegationService {
 
     private void channel() {
         if (Build.VERSION.SDK_INT < 26) return;
+        NotificationManager manager = getSystemService(NotificationManager.class);
+        if (manager == null) return;
         NotificationChannel c = new NotificationChannel(CHANNEL, getString(R.string.calls), NotificationManager.IMPORTANCE_HIGH);
         c.setSound(tune(), new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_NOTIFICATION_RINGTONE).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build());
         c.enableVibration(true);
         c.setVibrationPattern(BUZZ);
         c.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
-        getSystemService(NotificationManager.class).createNotificationChannel(c);
+        manager.createNotificationChannel(c);
     }
 
     private Bitmap picture(Icon icon) {
         Drawable d = icon == null ? null : icon.loadDrawable(this);
         Bitmap b = d instanceof BitmapDrawable ? ((BitmapDrawable) d).getBitmap() : null;
+        Bitmap copy = b == null ? null : b.copy(Bitmap.Config.ARGB_8888, false);
         // Small enough to travel with the intent.
-        return b == null ? null : Bitmap.createScaledBitmap(b.copy(Bitmap.Config.ARGB_8888, false), 192, 192, true);
+        return copy == null ? null : Bitmap.createScaledBitmap(copy, 192, 192, true);
     }
 }
