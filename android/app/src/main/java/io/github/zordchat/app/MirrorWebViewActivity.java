@@ -16,7 +16,7 @@ import android.webkit.WebViewClient;
  * the phone's network.
  */
 public class MirrorWebViewActivity extends Activity {
-    private static final String MIRROR = "https://raw.githack.com/Zord-Chat/zord-chat.github.io/main/v113/";
+    private static final String MIRROR = "https://rawcdn.githack.com/Zord-Chat/zord-chat.github.io/main/v113/";
     private WebView web;
 
     @Override
