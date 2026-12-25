@@ -1,22 +1,19 @@
 package io.github.zordchat.app;
 
-import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
-import androidx.browser.customtabs.CustomTabsCallback;
-
-import com.google.androidbrowserhelper.trusted.LauncherActivity;
+import android.app.Activity;
+import android.content.Intent;
+import android.os.Bundle;
 
 /**
- * The library's LauncherActivity installs QualityEnforcer, which deliberately throws on the
- * main thread when the browser reports a TWA quality violation (for example when Digital Asset
- * Links cannot be verified and the page is shown with a URL bar). That turns a degraded launch
- * into a hard crash. Zord Chat keeps a plain callback so the browser can show its own UI and the
- * app stays usable.
+ * Starts the WebView that keeps the original zord-chat.github.io origin while it fetches
+ * the same files from the reachable mirror. The TWA launcher is not used because it would
+ * hand the original (blocked) URL to Chrome.
  */
-public class ZordLauncherActivity extends LauncherActivity {
-    @NonNull
+public class ZordLauncherActivity extends Activity {
     @Override
-    protected CustomTabsCallback getCustomTabsCallback() {
-        return new CustomTabsCallback() {};
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        startActivity(new Intent(this, MirrorWebViewActivity.class));
+        finish();
     }
 }
