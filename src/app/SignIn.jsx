@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { account } from '@/api/base44Client';
+import { account, captchaNeeded } from '@/api/base44Client';
 import CaptchaField, { captchaConfigured } from '@/components/CaptchaField';
 import GoogleIcon from '@/components/GoogleIcon';
 import { field, plain, solid, useText } from '@/components/social/ui';
@@ -26,6 +26,10 @@ export default function SignIn() {
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
   const [prov, setProv] = useState({});
+  // The server said no for want of a captcha answer: offer the key here, not in a menu.
+  const [needCheck, setNeedCheck] = useState(() => !captchaConfigured && captchaNeeded());
+  const [checkProvider, setCheckProvider] = useState('turnstile');
+  const [checkKey, setCheckKey] = useState('');
   const captcha = useRef(null);
   // A link refused after the first render still needs a way out: ask for a new one.
   useEffect(() => { if (authError && mode === 'new') setMode('forgot'); }, [authError, mode]);
@@ -45,7 +49,10 @@ export default function SignIn() {
       else if (mode === 'code') await account.confirm(email, code.trim());
       else if (mode === 'new') { await account.newPassword(password); recovered(); }
       else { await account.forgot(email, token); setNote(L('أرسلنا رابط تغيير كلمة المرور إلى بريدك.', 'We sent a link to change your password.')); }
-    } catch (err) { setError(err.message); captcha.current?.reset?.(); } finally { setBusy(false); }
+    } catch (err) {
+      setError(err.message); captcha.current?.reset?.();
+      if (!captchaConfigured && captchaNeeded()) setNeedCheck(true);
+    } finally { setBusy(false); }
   };
   const again = () => account.sendCode(email).then(() => setNote(L('أرسلنا رمزًا جديدًا.', 'We sent a new code.')), (e) => setError(e.message));
   const link = 'min-h-11 text-[14px] font-bold text-primary';
@@ -81,6 +88,25 @@ export default function SignIn() {
           {['in', 'up', 'forgot'].includes(mode) && <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" dir="ltr" placeholder={L('البريد الإلكتروني', 'E-mail')} aria-label={L('البريد الإلكتروني', 'E-mail')} className={`${box} ${side}`} />}
           {['in', 'up', 'new'].includes(mode) && <input type="password" required value={password} onChange={(e) => setPassword(e.target.value)} autoComplete={mode === 'in' ? 'current-password' : 'new-password'} dir="ltr" placeholder={L('كلمة المرور', 'Password')} aria-label={L('كلمة المرور', 'Password')} className={`${box} ${side}`} />}
           {captchaConfigured && !['code', 'new'].includes(mode) && <CaptchaField ref={captcha} />}
+          {needCheck && !captchaConfigured && !['code', 'new'].includes(mode) && (
+            <div className="space-y-2 rounded-2xl bg-ink/[0.05] p-3 ring-1 ring-inset ring-line">
+              <p className="text-[13px] font-bold">{L('تحقق أمني مطلوب من الخادم', 'The server wants a security check')}</p>
+              <p className="text-[12.5px] leading-relaxed text-muted-foreground">
+                {L('الصق مفتاح الموقع العام هنا مرة واحدة. تجده في لوحة Turnstile أو hCaptcha، ويجب أن يكون مُنشأً لهذا العنوان. المفتاح عام ويمكن نشره.',
+                  'Paste the public site key once. It is in the Turnstile or hCaptcha dashboard, and must be created for this address. A site key is public.')}
+              </p>
+              <div className="flex gap-2">
+                <select value={checkProvider} onChange={(e) => setCheckProvider(e.target.value)} aria-label={L('نوع التحقق', 'Check type')} className={`${field} h-11`}>
+                  <option value="turnstile">Turnstile</option>
+                  <option value="hcaptcha">hCaptcha</option>
+                </select>
+                <input value={checkKey} onChange={(e) => setCheckKey(e.target.value)} dir="ltr" placeholder="0x4AAAAAAA…" aria-label={L('مفتاح الموقع', 'Site key')} className={`${field} h-11 min-w-0 flex-1`} />
+              </div>
+              <button type="button" onClick={() => { if (account.captchaKey(checkKey.trim(), checkProvider)) location.reload(); }} disabled={!checkKey.trim()} className={`${solid} h-11 w-full !rounded-xl text-[13.5px]`}>
+                {L('احفظ وأعد المحاولة', 'Save and try again')}
+              </button>
+            </div>
+          )}
           {error && <p role="alert" className="text-[13.5px] font-semibold text-danger">{error}</p>}
           {note && <p role="status" className="text-[13.5px] font-semibold">{note}</p>}
           <button type="submit" disabled={busy} className={`${solid} h-[54px] w-full !rounded-2xl text-[15px]`}>{busy ? L('لحظة…', 'One moment…') : act}</button>

@@ -29,8 +29,12 @@ const CAPTCHA = ['الحماية من البوتات مفعّلة في Supabase�
 function check({ data, error }) {
   if (!error) return data;
   const text = `${error.message || ''} ${error.code || ''} ${error.error_code || ''}`;
+  // The server refuses e-mail sign-in while bot protection is on and no answer travels
+  // with the request. Remember it, so the next render can offer the key field itself.
+  const botCheck = /captcha/i.test(text);
+  if (botCheck) { try { localStorage.zordCaptchaNeeded = '1'; } catch { /* ignore */ } }
   const said = SAID[error.message] || SAID[error.error_code]
-    || (/captcha/i.test(text) ? CAPTCHA
+    || (botCheck ? CAPTCHA
       : /fetch|network|failed to fetch/i.test(text) ? ['تعذّر الاتصال، تحقق من الإنترنت', 'Could not connect, check your internet']
         : [error.message, error.message]);
   const [ar, en] = said;
@@ -41,6 +45,11 @@ function check({ data, error }) {
    project's allow list; when it refuses, it falls back to the site address, and My Zord
    hands the code straight back here without starting itself. */
 const back = () => new URL(import.meta.env.BASE_URL, window.location.href).href;
+
+/** True once the server has refused a request because no captcha answer came with it. */
+export const captchaNeeded = () => {
+  try { return localStorage.zordCaptchaNeeded === '1'; } catch { return false; }
+};
 
 export const account = {
   async me() {
@@ -64,7 +73,7 @@ export const account = {
   /** A key the captcha field can pick up at run time, for builds without one baked in. */
   captchaKey: (siteKey, provider = 'turnstile') => {
     try {
-      if (siteKey) localStorage.setItem('zord_captcha', JSON.stringify({ siteKey, provider }));
+      if (siteKey) { localStorage.setItem('zord_captcha', JSON.stringify({ siteKey, provider })); localStorage.removeItem('zordCaptchaNeeded'); }
       else localStorage.removeItem('zord_captcha');
       return true;
     } catch { return false; }
