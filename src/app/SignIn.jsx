@@ -14,18 +14,20 @@ const strong = (p) => p.length >= 8 && /[A-Za-z]/.test(p) && /\d/.test(p);
 /** Signing in to Zordia: the account is the e-mail and password typed here. */
 export default function SignIn() {
   const L = useText();
-  const { recovering, recovered } = useAuth();
+  const { recovering, recovered, authError } = useAuth();
   // A recovery link may arrive as ?type=recovery before the auth event fires.
   const recoveryLink = typeof window !== 'undefined' && /type=recovery/.test(window.location.search + window.location.hash);
-  const [mode, setMode] = useState(recovering || recoveryLink ? 'new' : 'in'); // in, up, code, forgot, new
+  const [mode, setMode] = useState(authError ? 'forgot' : recovering || recoveryLink ? 'new' : 'in'); // in, up, code, forgot, new
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [code, setCode] = useState('');
-  const [error, setError] = useState('');
+  const [error, setError] = useState(authError || '');
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
   const [prov, setProv] = useState({});
   const captcha = useRef(null);
+  // A link refused after the first render still needs a way out: ask for a new one.
+  useEffect(() => { if (authError && mode === 'new') setMode('forgot'); }, [authError, mode]);
   useEffect(() => { let live = true; account.providers().then((v) => live && setProv(v)); return () => { live = false; }; }, []);
   const turn = (next) => { setMode(next); setError(''); setNote(''); };
   const submit = async (e) => {
