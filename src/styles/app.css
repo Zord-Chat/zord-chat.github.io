@@ -1,0 +1,45 @@
+@import '@fontsource-variable/cairo';
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* The same values as the Social section of My Zord: Zord Chat is that section on its own. */
+:root {
+  --font: 'Cairo Variable', system-ui, sans-serif;
+  --background: 0 0% 0%;
+  --foreground: 0 0% 95%;
+  --primary: 352 81% 52%;
+  --primary-foreground: 0 0% 100%;
+  --muted-foreground: 0 0% 55%;
+  --border: 0 0% 14%;
+  --ink: 255 255 255;
+  --danger: 255 140 155;
+  --sheet: 18 17 19;
+  --avatar: 38 37 40;
+  --avatar-ink: 255 255 255;
+  --neon-rgb: 232 32 58;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --header-offset: var(--safe-top);
+  color-scheme: dark;
+}
+* { border-color: hsl(var(--border)); -webkit-tap-highlight-color: transparent; }
+html { overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: hsl(var(--background)); color: hsl(var(--foreground)); font-family: var(--font); -webkit-font-smoothing: antialiased; overscroll-behavior: none; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+#root { min-height: 100dvh; overscroll-behavior: none; }
+button, input, textarea { font-family: inherit; }
+input, textarea, .selectable, .selectable * { -webkit-touch-callout: default; -webkit-user-select: text; user-select: text; }
+input:focus-visible, textarea:focus-visible, [role=dialog]:focus-visible { outline: none; }
+::selection { background: rgb(var(--neon-rgb) / .5); }
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-thumb { background: hsl(0 0% 20%); border-radius: 999px; }
+
+/* With room to spare a bottom sheet is a panel, as in My Zord. */
+@media (min-width: 768px) {
+  .zord-sheet { width: min(100% - 3rem, 40rem); margin-inline: auto; margin-bottom: 1.5rem; border-width: 1px; border-radius: 1.5rem; max-height: min(82vh, 52rem); box-shadow: 0 30px 80px rgb(0 0 0 / .6); }
+}
+/* Opening: the two bubbles come from both sides and close into the Z. */
+.zc-splash path { animation: zc-join 1.5s cubic-bezier(.3, 1.4, .5, 1) infinite alternate; }
+.zc-splash path + path { --from: 74px; }
+@keyframes zc-join { from { transform: translateX(var(--from, -74px)); opacity: .35; } 55%, to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }

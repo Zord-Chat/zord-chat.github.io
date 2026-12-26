@@ -1,10 +1,10 @@
 {
-  "id": "/Zord-Chat/zord-chat.github.io/main/cdn/",
+  "id": "/",
   "name": "Zordia",
   "short_name": "Zordia",
   "description": "محادثات ومكالمات وقصص وريلز مع أصدقائك",
-  "start_url": "/Zord-Chat/zord-chat.github.io/main/cdn/",
-  "scope": "/Zord-Chat/zord-chat.github.io/main/cdn/",
+  "start_url": "/",
+  "scope": "/",
   "display": "standalone",
   "orientation": "any",
   "background_color": "#000000",
@@ -37,11 +37,11 @@
   "shortcuts": [
     {
       "name": "ابحث عن أصدقاء",
-      "url": "/Zord-Chat/zord-chat.github.io/main/cdn/people"
+      "url": "/people"
     },
     {
       "name": "ريلز",
-      "url": "/Zord-Chat/zord-chat.github.io/main/cdn/reels"
+      "url": "/reels"
     }
   ]
 }
