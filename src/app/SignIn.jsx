@@ -5,6 +5,7 @@ import GoogleIcon from '@/components/GoogleIcon';
 import { field, plain, solid, useText } from '@/components/social/ui';
 import { useAuth } from '@/lib/AuthContext';
 import { setLang } from '@/lib/i18n';
+import { ThemeButton } from '@/components/social/ui';
 import { INAPP, STANDALONE } from '@/lib/social/base';
 import { Download, Github } from 'lucide-react';
 import Mark from './Mark';
@@ -89,7 +90,10 @@ export default function SignIn() {
             {mode === 'code' && <button type="button" className={link} onClick={again}>{L('إرسال رمز جديد', 'Send a new code')}</button>}
           </div>}
         </form>
-        <button type="button" lang={L.lang === 'en' ? 'ar' : 'en'} onClick={() => setLang(L.lang === 'en' ? 'ar' : 'en')} className="mt-4 min-h-11 self-start text-[13.5px] text-muted-foreground">{L.lang === 'en' ? 'العربية' : 'English'}</button>
+        <div className="mt-4 flex items-center gap-4 self-start">
+          <button type="button" lang={L.lang === 'en' ? 'ar' : 'en'} onClick={() => setLang(L.lang === 'en' ? 'ar' : 'en')} className="min-h-11 text-[13.5px] text-muted-foreground">{L.lang === 'en' ? 'العربية' : 'English'}</button>
+          <ThemeButton className="grid h-11 w-11 place-items-center rounded-full text-muted-foreground hover:bg-ink/[0.07]" />
+        </div>
       </section>
     </main>
   );

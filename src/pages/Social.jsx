@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Suspense, lazy, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { APP, INAPP, STANDALONE, at, net } from '@/lib/social/base';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Bell, Clapperboard, Download, MessageCircle, Newspaper, Search, Settings } from 'lucide-react';
@@ -16,12 +16,15 @@ import People from '@/components/social/People';
 import Feed, { PostPage } from '@/components/social/Posts';
 import Profile from '@/components/social/Profile';
 import RingOffer from '@/components/social/RingOffer';
-import Reels from '@/components/social/Reels';
 import { TagPage, TalkPage } from '@/components/social/Topics';
 import Stories from '@/components/social/Stories';
-import SettingsView from '@/components/social/SettingsView';
-import { Avatar, Busy, Failed, useText } from '@/components/social/ui';
+import { Avatar, Busy, Failed, ThemeButton, useText } from '@/components/social/ui';
 import '@/components/social/social.css';
+
+// Reels carry the video engine and the settings page carries the admin tools:
+// neither belongs in the first download.
+const Reels = lazy(() => import('@/components/social/Reels'));
+const SettingsView = lazy(() => import('@/components/social/SettingsView'));
 
 /** /social in My Zord, and the whole of Zordia: the same pages with the same look. */
 export default function Social({ settings }) {
@@ -38,7 +41,7 @@ export default function Social({ settings }) {
   const known = me && me.user_id === user?.id;
 
   if (known && view === 'chat' && arg) return <ChatScreen id={arg} />;
-  if (known && view === 'reels') return <Reels first={arg} author={new URLSearchParams(search).get('by')} />;
+  if (known && view === 'reels') return <Suspense fallback={<Busy className="pt-24" />}><Reels first={arg} author={new URLSearchParams(search).get('by')} /></Suspense>;
   const body = known && (view === 'feed' ? <Feed /> : view === 'people' ? <People /> : view === 'alerts' ? <Alerts /> : view === 'settings' ? <SettingsView extra={settings} />
     : view === 'u' ? <Profile key={arg} handle={arg} /> : view === 'post' ? <PostPage key={arg} id={arg} /> : view === 'tag' && arg ? <TagPage key={arg} tag={arg} /> : view === 'talk' && arg ? <TalkPage key={arg} id={arg} /> : <div className="mx-auto max-w-[620px]"><Stories /><RingOffer /><Chats />{!STANDALONE && <a href={APP.href} className="mx-auto mt-6 grid min-h-11 w-fit place-items-center px-4 text-[13.5px] font-bold text-primary">{L(`افتح التطبيق المستقل ${APP.name}`, `Open the full app, ${APP.name}`)}</a>}</div>);
   return (
@@ -48,7 +51,7 @@ export default function Social({ settings }) {
         {me === null ? <><Join />{STANDALONE && <button type="button" className="mx-auto mt-4 block min-h-11 px-4 text-[14px] text-muted-foreground" onClick={() => base44.auth.logout().then(() => window.location.reload())}>{L('تسجيل الخروج', 'Sign out')}</button>}</> : failed ? <Failed onRetry={load} /> : <Busy />}
       </> : <>
         <Top view={view} me={me} />
-        {body}
+        <Suspense fallback={<Busy />}>{body}</Suspense>
       </>}
     </div>
   );
@@ -69,6 +72,7 @@ function Top({ view, me }) {
     <PageHead title={titleOf(view, L)} side={(
       <div className="flex items-center gap-2">
         {STANDALONE && !INAPP && <a href="zord-chat.apk" download aria-label={L('تحميل التطبيق', 'Download the app')} className={act(false)}><Download size={19} /></a>}
+        <ThemeButton className={act(false)} />
         <Link to={at('/people')} aria-label={L('البحث عن أشخاص', 'Find people')} className={act(view === 'people')}><Search size={19} /></Link>
         <Link to={at('/alerts')} aria-label={badge.alerts ? L(`التنبيهات، ${badge.alerts} جديدة`, `Alerts, ${badge.alerts} new`) : L('التنبيهات', 'Alerts')} className={act(view === 'alerts')}><Bell size={19} /><Dot n={badge.alerts} /></Link>
         {view === 'u' || view === 'settings' ? <Link to={at('/settings')} aria-label={L('إعدادات التواصل', 'Social settings')} className={act(view === 'settings')}><Settings size={19} /></Link>
@@ -119,3 +123,4 @@ function ChatScreen({ id }) {
     </div>
   );
 }
+

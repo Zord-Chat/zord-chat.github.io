@@ -3,8 +3,9 @@ import { at } from '@/lib/social/base';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
-import { Loader2, Users, X } from 'lucide-react';
+import { Loader2, Moon, Sun, Users, X } from 'lucide-react';
 import { useLang } from '@/lib/i18n';
+import { toggleTheme, useDark } from '@/lib/theme';
 import { toast } from '@/components/ui/use-toast';
 import Sheet from '@/components/ui/BottomSheet';
 import * as api from '@/lib/social/api';
@@ -214,3 +215,14 @@ export function Tabs({ items, value, onChange, label }) {
     </div>
   );
 }
+
+/** Light or dark, one press; the choice is kept and also sits in settings. */
+export function ThemeButton({ className = '' }) {
+  const L = useText();
+  const dark = useDark();
+  const label = dark ? L('الوضع الفاتح', 'Light mode') : L('الوضع الداكن', 'Dark mode');
+  return <button type="button" onClick={toggleTheme} aria-label={label} title={label} className={className}>{dark ? <Sun size={19} /> : <Moon size={19} />}</button>;
+}
+
+/** A titled block of settings rows. */
+export const Group = ({ title, children }) => <section><h2 className="mb-1 text-[17px] font-black">{title}</h2><div className="divide-y divide-ink/[0.09]">{children}</div></section>;

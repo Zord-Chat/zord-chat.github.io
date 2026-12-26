@@ -23,6 +23,21 @@
   --header-offset: var(--safe-top);
   color-scheme: dark;
 }
+/* Daylight: the same red, on paper. Everything below reads these two sets. */
+:root[data-theme=light] {
+  --background: 0 0% 100%;
+  --foreground: 240 8% 9%;
+  --primary: 352 84% 46%;
+  --primary-foreground: 0 0% 100%;
+  --muted-foreground: 240 4% 40%;
+  --border: 240 6% 88%;
+  --ink: 14 12 20;
+  --danger: 190 36 40;
+  --sheet: 255 255 255;
+  --avatar: 235 233 239;
+  --avatar-ink: 30 28 38;
+  color-scheme: light;
+}
 * { border-color: hsl(var(--border)); -webkit-tap-highlight-color: transparent; }
 html { overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: hsl(var(--background)); color: hsl(var(--foreground)); font-family: var(--font); -webkit-font-smoothing: antialiased; overscroll-behavior: none; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
@@ -38,6 +53,15 @@ input:focus-visible, textarea:focus-visible, [role=dialog]:focus-visible { outli
 @media (min-width: 768px) {
   .zord-sheet { width: min(100% - 3rem, 40rem); margin-inline: auto; margin-bottom: 1.5rem; border-width: 1px; border-radius: 1.5rem; max-height: min(82vh, 52rem); box-shadow: 0 30px 80px rgb(0 0 0 / .6); }
 }
+/* Keyboard users get a ring; fingers never see it. */
+:where(button, a, [role=tab], [role=radio], [role=button], summary):focus-visible {
+  outline: 2px solid hsl(var(--primary));
+  outline-offset: 2px;
+  border-radius: 12px;
+}
+:root[data-theme=light] ::-webkit-scrollbar-thumb { background: hsl(0 0% 76%); }
+:root[data-theme=light] .social-bubble.is-mine .social-time { opacity: .9; }
+:root[data-theme=light] .social-quote { background: rgb(var(--ink) / .05); }
 /* Opening: the two bubbles come from both sides and close into the Z. */
 .zc-splash path { animation: zc-join 1.5s cubic-bezier(.3, 1.4, .5, 1) infinite alternate; }
 .zc-splash path + path { --from: 74px; }
