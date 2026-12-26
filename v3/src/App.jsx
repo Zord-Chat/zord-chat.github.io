@@ -1,6 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { MessageCircle, Clapperboard, Phone, Sparkles, User } from 'lucide-react';
 import Logo from './Logo.jsx';
+import Auth from './Auth.jsx';
+import Chats from './screens/Chats.jsx';
+import { configured, supabase } from './lib/supabase.js';
+import { ensureProfile } from './lib/chat.js';
 
 const TABS = [
   { id: 'chats', label: 'المحادثات', Icon: MessageCircle },
@@ -10,32 +14,60 @@ const TABS = [
   { id: 'me', label: 'أنا', Icon: User },
 ];
 
-function Placeholder({ title, note }) {
-  return (
-    <div className="card">
-      <h1>{title}</h1>
-      <p>{note}</p>
-    </div>
-  );
+function Soon({ title, note }) {
+  return <div className="card"><h1>{title}</h1><p>{note}</p></div>;
 }
 
 export default function App() {
   const [tab, setTab] = useState('chats');
+  const [session, setSession] = useState(null);
+  const [profile, setProfile] = useState(null);
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    if (!configured) { setReady(true); return undefined; }
+    supabase.auth.getSession().then(({ data }) => { setSession(data.session); setReady(true); });
+    const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => setSession(s));
+    return () => sub.subscription.unsubscribe();
+  }, []);
+
+  useEffect(() => {
+    if (!session?.user) { setProfile(null); return; }
+    ensureProfile(session.user).then(setProfile).catch(() => setProfile(null));
+  }, [session]);
+
+  if (!configured) {
+    return (
+      <div className="shell">
+        <main className="screen" style={{ display: 'grid', placeItems: 'center' }}>
+          <div className="card" style={{ maxWidth: 420 }}>
+            <Logo size={40} wordmark />
+            <p>التطبيق يحتاج عنوان Supabase ومفتاحه. ضعهما في ملف .env ثم أعد التشغيل.</p>
+          </div>
+        </main>
+      </div>
+    );
+  }
+
+  if (!ready) return null;
+  if (!session) return <Auth onDone={() => setTab('chats')} />;
 
   return (
     <div className="shell">
-      <header style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: 'calc(10px + var(--safe-top)) 16px 10px' }}>
-        <Logo size={34} wordmark />
-      </header>
-
+      <header className="topbar"><Logo size={30} wordmark /></header>
       <main className="screen">
-        {tab === 'chats' && <Placeholder title="المحادثات" note="قائمة المحادثات تُبنى في المرحلة الثانية: نص وصور وصوت ومجموعات." />}
-        {tab === 'reels' && <Placeholder title="الريلز" note="تغذية رأسية ومشغّل وتسجيل في المرحلة الثالثة." />}
-        {tab === 'calls' && <Placeholder title="المكالمات" note="مكالمات صوت وفيديو عبر WebRTC في المرحلة الرابعة." />}
-        {tab === 'filters' && <Placeholder title="الفلاتر" note="تتبّع الوجه وقناع على الكاميرا ومغيّر الصوت في المرحلة الخامسة." />}
-        {tab === 'me' && <Placeholder title="حسابي" note="الملف والإعدادات والإشعارات في المرحلة الأخيرة." />}
+        {tab === 'chats' && (profile ? <Chats me={session.user} /> : <p className="muted">لحظة…</p>)}
+        {tab === 'reels' && <Soon title="الريلز" note="المرحلة الثالثة: تسجيل، رفع، تغذية رأسية، مشغل، تعليقات." />}
+        {tab === 'calls' && <Soon title="المكالمات" note="المرحلة الرابعة: صوت وفيديو عبر WebRTC." />}
+        {tab === 'filters' && <Soon title="الفلاتر" note="المرحلة الخامسة: تتبع الوجه، أقنعة، مغير صوت." />}
+        {tab === 'me' && (
+          <div className="card">
+            <h1>{profile?.name || 'حسابي'}</h1>
+            <p>@{profile?.handle}</p>
+            <button type="button" className="link" onClick={() => supabase.auth.signOut()}>خروج</button>
+          </div>
+        )}
       </main>
-
       <nav className="tabs">
         {TABS.map(({ id, label, Icon }) => (
           <button key={id} type="button" className="tab" data-on={tab === id} onClick={() => setTab(id)}>

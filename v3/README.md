@@ -6,7 +6,7 @@ A clean rebuild. Nothing from v1 is reused except the logo, redrawn in
 ## Phases
 
 1. Shell: design tokens, navigation, PWA, build and tests.  ← started here
-2. Chats: text, photos, voice notes, groups, delivery state, blocking, search.
+2. Chats: text, photos, voice notes, unread counts, search.  ← done
 3. Reels and video: record, upload, vertical feed, player, comments, saves.
 4. Notifications and calls: Web Push (service worker + VAPID function on
    Supabase) and WebRTC calls with Supabase signalling and a TURN server.
