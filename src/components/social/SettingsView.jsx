@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import * as api from '@/lib/social/api';
 import { forgetMine, patchMine, useMine } from '@/lib/social/me';
-import { APP, STANDALONE, net } from '@/lib/social/base';
+import { net } from '@/lib/social/base';
 import { account, base44 } from '@/api/base44Client';
 import { useLang } from '@/lib/i18n';
 import { setTheme, useTheme } from '@/lib/theme';
@@ -70,12 +70,10 @@ export default function SettingsView({ extra }) {
         {pushSupported() ? <Switch on={push} onChange={(v) => run(async () => { await (v ? enablePush() : disablePush()); setPush(v); })} title={L('إشعارات والموقع مغلق', 'Notify me when the site is closed')} note={L('تذكر المرسل ونوع الرسالة، ولا تعرض نصها', 'They say who and what, never the message text')} />
           : <p className="py-3 text-[13.5px] leading-relaxed text-muted-foreground">{L('متصفحك لا يدعمها هنا. على الآيفون أضف الموقع إلى الشاشة الرئيسية ثم افتحه منها.', 'Not available in this browser. On iPhone, add the site to your Home Screen and open it from there.')}</p>}
       </Group>
-      <Group title={STANDALONE ? L('التطبيق', 'App') : APP.name}>
+      <Group title={L('التطبيق', 'App')}>
         <div className="flex flex-wrap gap-2 py-3">
-          {STANDALONE ? <>
-            <button type="button" className={plain} lang={L.lang === 'en' ? 'ar' : 'en'} onClick={() => setLang(L.lang === 'en' ? 'ar' : 'en')}>{L.lang === 'en' ? 'العربية' : 'English'}</button>
-            <button type="button" className={plain} onClick={() => run(async () => { await base44.auth.logout(); window.location.replace(import.meta.env.BASE_URL); })}>{L('تسجيل الخروج', 'Sign out')}</button>
-          </> : <><p className="w-full text-[13.5px] leading-relaxed text-muted-foreground">{L('التطبيق المستقل، بنفس حسابك ومحادثاتك. يمكنك تثبيته وحده على جهازك.', 'The full app, with the same account and chats. You can install it on its own.')}</p><a href={APP.href} className={plain}>{L(`فتح ${APP.name}`, `Open ${APP.name}`)}</a></>}
+          <button type="button" className={plain} lang={L.lang === 'en' ? 'ar' : 'en'} onClick={() => setLang(L.lang === 'en' ? 'ar' : 'en')}>{L.lang === 'en' ? 'العربية' : 'English'}</button>
+          <button type="button" className={plain} onClick={() => run(async () => { await base44.auth.logout(); window.location.replace(import.meta.env.BASE_URL); })}>{L('تسجيل الخروج', 'Sign out')}</button>
         </div>
       </Group>
       {extra}
