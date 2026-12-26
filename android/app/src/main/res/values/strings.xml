@@ -8,4 +8,11 @@
     <string name="shortcut_people">ابحث عن أصدقاء</string>
     <string name="shortcut_reels">ريلز</string>
     <string name="asset_statements" translatable="false">[{\"relation\":[\"delegate_permission/common.handle_all_urls\"],\"target\":{\"namespace\":\"web\",\"site\":\"https://zord-chat.github.io\"}}]</string>
+    <string name="update_title">تحديث جاهز</string>
+    <string name="update_note">نسخة أحدث من زورديا%s. يُنزّل التحديث ثم يفتح المُثبّت، وتبقى محادثاتك وحسابك كما هما.</string>
+    <string name="update_now">تحديث</string>
+    <string name="update_later">لاحقًا</string>
+    <string name="update_started">جارٍ تنزيل التحديث…</string>
+    <string name="update_failed">تعذّر تنزيل التحديث، جرّب لاحقًا</string>
+    <string name="update_permission">اسمح لزورديا بتثبيت التطبيقات، ثم أعد المحاولة</string>
 </resources>

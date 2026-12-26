@@ -1,21 +1,29 @@
 package io.github.zordchat.app;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.content.Intent;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
+import android.provider.Settings;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
+import android.widget.Toast;
+import androidx.core.content.FileProvider;
 import androidx.webkit.WebViewAssetLoader;
 import androidx.webkit.WebViewClientCompat;
+
+import java.io.File;
 import java.io.IOException;
 
 /**
- * Serves the site from inside the APK. Sign-in round trips come back to the same
- * local page, so a Google sign-in finishes in the app instead of the browser.
+ * Serves the site from inside the APK. Sign-in round trips come back to the same local page,
+ * so a Google sign-in finishes in the app instead of the browser. The pages on disk win over
+ * the ones packed in the APK, which is what lets them change without a new install.
  */
 public class MirrorWebViewActivity extends Activity {
     private static final String HOST = "appassets.androidplatform.net";
@@ -27,7 +35,7 @@ public class MirrorWebViewActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         final WebViewAssetLoader loader = new WebViewAssetLoader.Builder()
-                .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this))
+                .addPathHandler("/assets/", new SiteHandler(this))
                 .build();
         web = new WebView(this);
         WebSettings settings = web.getSettings();
@@ -70,6 +78,10 @@ public class MirrorWebViewActivity extends Activity {
         });
         setContentView(web);
         web.loadUrl(HOME);
+        Ota.site(this, updated -> {
+            if (updated && web != null) web.reload();
+        });
+        Ota.app(this, this::offerUpdate);
     }
 
     private boolean isSiteHost(String host) {
@@ -85,9 +97,52 @@ public class MirrorWebViewActivity extends Activity {
 
     private WebResourceResponse page() {
         try {
-            return new WebResourceResponse("text/html", "utf-8", getAssets().open("site/index.html"));
+            return new WebResourceResponse("text/html", "utf-8", SiteStore.index(this));
         } catch (IOException e) {
             return null;
+        }
+    }
+
+    /** A newer shell exists: the download is checked, then the system installer takes over. */
+    private void offerUpdate(String url, String sha, String version) {
+        if (isFinishing() || isDestroyed()) return;
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.update_title)
+                .setMessage(getString(R.string.update_note, version == null || version.isEmpty() ? "" : version))
+                .setPositiveButton(R.string.update_now, (dialog, which) -> fetchUpdate(url, sha))
+                .setNegativeButton(R.string.update_later, null)
+                .show();
+    }
+
+    private void fetchUpdate(String url, String sha) {
+        Toast.makeText(this, R.string.update_started, Toast.LENGTH_SHORT).show();
+        new Thread(() -> {
+            try {
+                File apk = Ota.apk(getApplicationContext(), url, sha);
+                runOnUiThread(() -> install(apk));
+            } catch (Exception e) {
+                runOnUiThread(() -> Toast.makeText(this, R.string.update_failed, Toast.LENGTH_LONG).show());
+            }
+        }, "ota-download").start();
+    }
+
+    private void install(File apk) {
+        if (Build.VERSION.SDK_INT >= 26 && !getPackageManager().canRequestPackageInstalls()) {
+            Toast.makeText(this, R.string.update_permission, Toast.LENGTH_LONG).show();
+            try {
+                startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + getPackageName())));
+            } catch (Exception ignored) {
+            }
+            return;
+        }
+        Uri uri = FileProvider.getUriForFile(this, getPackageName() + ".files", apk);
+        Intent intent = new Intent(Intent.ACTION_VIEW)
+                .setDataAndType(uri, "application/vnd.android.package-archive")
+                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+        try {
+            startActivity(intent);
+        } catch (Exception e) {
+            Toast.makeText(this, R.string.update_failed, Toast.LENGTH_LONG).show();
         }
     }
 

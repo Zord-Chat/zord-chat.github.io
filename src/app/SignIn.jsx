@@ -11,7 +11,7 @@ import Mark from './Mark';
 
 const strong = (p) => p.length >= 8 && /[A-Za-z]/.test(p) && /\d/.test(p);
 
-/** One account opens Zordia and My Zord. */
+/** Signing in to Zordia: the account is the e-mail and password typed here. */
 export default function SignIn() {
   const L = useText();
   const { recovering, recovered } = useAuth();
@@ -69,7 +69,7 @@ export default function SignIn() {
       <section className="flex flex-1 flex-col px-6 pb-8 pt-7 md:justify-center md:px-[5vw]">
         <form onSubmit={submit} className="w-full max-w-[420px] space-y-3">
           <h2 className="text-[20px] font-black">{title}</h2>
-          {mode === 'code' ? <p dir="ltr" className="!mt-1 text-start text-[13.5px] text-muted-foreground">{email}</p> : mode !== 'new' && <p className="!mt-1 text-[13.5px] leading-relaxed text-muted-foreground">{L('عندك حساب في My Zord؟ ادخل به هنا بنفس البريد وكلمة المرور.', 'Have a My Zord account? Use the same e-mail and password.')}</p>}
+          {mode === 'code' ? <p dir="ltr" className="!mt-1 text-start text-[13.5px] text-muted-foreground">{email}</p> : mode !== 'new' && <p className="!mt-1 text-[13.5px] leading-relaxed text-muted-foreground">{L('بريدك وكلمة مرورك فقط. لا حساب آخر ولا خروج من زورديا.', 'Just your e-mail and password. No other account, and no leaving Zordia.')}</p>}
           {(mode === 'in' || mode === 'up') && <>
             {prov.google && <button type="button" onClick={() => account.google().catch((e) => setError(e.message))} className={`${plain} h-[54px] w-full !rounded-2xl`}><GoogleIcon className="h-5 w-5" />{L('المتابعة بحساب Google', 'Continue with Google')}</button>}
             {prov.github && <button type="button" onClick={() => account.github().catch((e) => setError(e.message))} className={`${plain} h-[54px] w-full !rounded-2xl`}><Github className="h-5 w-5" />{L('المتابعة بحساب GitHub', 'Continue with GitHub')}</button>}

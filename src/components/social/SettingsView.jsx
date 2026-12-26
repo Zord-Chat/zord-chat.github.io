@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import * as api from '@/lib/social/api';
 import { forgetMine, patchMine, useMine } from '@/lib/social/me';
-import { APP, MY_ZORD, STANDALONE, net } from '@/lib/social/base';
+import { APP, STANDALONE, net } from '@/lib/social/base';
 import { account, base44 } from '@/api/base44Client';
 import { useLang } from '@/lib/i18n';
 import { fileSize } from '@/lib/social/format';
@@ -26,6 +26,8 @@ export default function SettingsView({ extra }) {
   const [name, setName] = useState(me.display_name);
   const [bio, setBio] = useState(me.bio);
   const [push, setPush] = useState(pushOn);
+  const [capProvider, setCapProvider] = useState(() => { try { return JSON.parse(localStorage.getItem('zord_captcha') || '{}')?.provider || 'turnstile'; } catch { return 'turnstile'; } });
+  const [capKey, setCapKey] = useState(() => { try { return JSON.parse(localStorage.getItem('zord_captcha') || '{}')?.siteKey || ''; } catch { return ''; } });
   const [store, setStore] = useState(null);
   const [blocked, setBlocked] = useState(null);
   const [reports, setReports] = useState(null);
@@ -45,7 +47,7 @@ export default function SettingsView({ extra }) {
   return (
     <div className="mx-auto max-w-[620px] space-y-8">
       <section className="space-y-3">
-        <div className="flex items-center gap-4"><Avatar person={me} size={68} /><div className="min-w-0 flex-1"><p className="text-[15px] font-black"><bdi dir="ltr">@{me.handle}</bdi></p><input ref={picker} type="file" accept="image/*" hidden onChange={(e) => { const f = e.target.files[0]; e.target.value = ''; if (f) run(async () => { const url = await api.uploadAvatar(me.user_id, await square(f)); patchMine(await api.saveProfile(me.user_id, { avatar_url: url })); say(L('حُدّثت الصورة', 'Picture updated')); }); }} /><button type="button" className="min-h-9 me-4 text-[13px] font-bold text-primary" onClick={() => picker.current.click()}>{L('اختيار صورة', 'Choose a picture')}</button>{photo && photo !== me.avatar_url && <button type="button" className="min-h-9 text-[13px] font-bold text-primary" onClick={() => profile({ avatar_url: photo }, L('حُدّثت الصورة', 'Picture updated'))}>{L('استخدام صورة My Zord', 'Use my My Zord picture')}</button>}</div></div>
+        <div className="flex items-center gap-4"><Avatar person={me} size={68} /><div className="min-w-0 flex-1"><p className="text-[15px] font-black"><bdi dir="ltr">@{me.handle}</bdi></p><input ref={picker} type="file" accept="image/*" hidden onChange={(e) => { const f = e.target.files[0]; e.target.value = ''; if (f) run(async () => { const url = await api.uploadAvatar(me.user_id, await square(f)); patchMine(await api.saveProfile(me.user_id, { avatar_url: url })); say(L('حُدّثت الصورة', 'Picture updated')); }); }} /><button type="button" className="min-h-9 me-4 text-[13px] font-bold text-primary" onClick={() => picker.current.click()}>{L('اختيار صورة', 'Choose a picture')}</button>{photo && photo !== me.avatar_url && <button type="button" className="min-h-9 text-[13px] font-bold text-primary" onClick={() => profile({ avatar_url: photo }, L('حُدّثت الصورة', 'Picture updated'))}>{L('استخدام صورة حسابي', 'Use my account picture')}</button>}</div></div>
         <label className="block"><span className="mb-1.5 block text-[13px] font-bold">{L('الاسم الظاهر', 'Display name')}</span><input value={name} onChange={(e) => setName(e.target.value)} maxLength={40} dir="auto" className={`${field} h-12`} /></label>
         <label className="block"><span className="mb-1.5 block text-[13px] font-bold">{L('نبذة', 'Bio')}</span><textarea value={bio} onChange={(e) => setBio(e.target.value)} maxLength={160} rows={2} dir="auto" className={`${field} resize-none py-3`} /></label>
         <button type="button" disabled={!changed || busy} className={solid} onClick={() => profile({ display_name: name.trim(), bio: bio.trim() }, L('حُفظ', 'Saved'))}>{L('حفظ', 'Save')}</button>
@@ -65,7 +67,6 @@ export default function SettingsView({ extra }) {
         <div className="flex flex-wrap gap-2 py-3">
           {STANDALONE ? <>
             <button type="button" className={plain} lang={L.lang === 'en' ? 'ar' : 'en'} onClick={() => setLang(L.lang === 'en' ? 'ar' : 'en')}>{L.lang === 'en' ? 'العربية' : 'English'}</button>
-            <a href={MY_ZORD} className={plain}>{L('فتح My Zord', 'Open My Zord')}</a>
             <button type="button" className={plain} onClick={() => run(async () => { await base44.auth.logout(); window.location.replace(import.meta.env.BASE_URL); })}>{L('تسجيل الخروج', 'Sign out')}</button>
           </> : <><p className="w-full text-[13.5px] leading-relaxed text-muted-foreground">{L('التطبيق المستقل، بنفس حسابك ومحادثاتك. يمكنك تثبيته وحده على جهازك.', 'The full app, with the same account and chats. You can install it on its own.')}</p><a href={APP.href} className={plain}>{L(`فتح ${APP.name}`, `Open ${APP.name}`)}</a></>}
         </div>
@@ -74,9 +75,19 @@ export default function SettingsView({ extra }) {
       {store && <Group title={L('مساحتك', 'Your space')}>
         <div className="py-3"><div className="h-2 overflow-hidden rounded-full bg-ink/[0.12]"><span className="block h-full rounded-full bg-primary" style={{ width: `${Math.min(100, (store.used / store.limit) * 100)}%` }} /></div><p className="mt-2 text-[13px] text-muted-foreground">{L(`${fileSize(store.used)} من ${fileSize(store.limit)}. احذف منشورات أو رسائل فيها ملفات لتوفير مساحة.`, `${fileSize(store.used)} of ${fileSize(store.limit)}. Delete posts or messages with files to free space.`)}</p></div>
       </Group>}
+      <Group title={L('التحقق الأمني', 'Security check')}>
+        <div className="space-y-2 py-3">
+          <p className="text-[13.5px] leading-relaxed text-muted-foreground">{L('إن طلب الخادم تحققًا أمنيًا عند الدخول أو إنشاء الحساب، ضع هنا مفتاح الموقع العام (Site key) الخاص بالتطبيق. يبقى على هذا الجهاز، ويُطبَّق بعد إعادة التحميل.', 'If the server asks for a security check when you sign in or sign up, put the app\'s public site key here. It stays on this device and applies after a reload.')}</p>
+          <div className="flex gap-2">
+            <select value={capProvider} onChange={(e) => setCapProvider(e.target.value)} aria-label={L('نوع التحقق', 'Check type')} className={`${field} h-11`}><option value="turnstile">Turnstile</option><option value="hcaptcha">hCaptcha</option></select>
+            <input value={capKey} onChange={(e) => setCapKey(e.target.value)} dir="ltr" placeholder="0x4AAAAAAA…" aria-label={L('مفتاح الموقع', 'Site key')} className={`${field} h-11 min-w-0 flex-1`} />
+          </div>
+          <button type="button" className={plain} onClick={() => run(async () => { const key = capKey.trim(); if (key) localStorage.setItem('zord_captcha', JSON.stringify({ provider: capProvider, siteKey: key })); else localStorage.removeItem('zord_captcha'); say(L('حُفظ. أعد تحميل الصفحة ليُطبَّق.', 'Saved. Reload the page to apply it.')); })}>{L('حفظ المفتاح', 'Save the key')}</button>
+        </div>
+      </Group>
       <Group title={L('كلمة المرور', 'Password')}>
         <div className="space-y-2 py-3">
-          <p className="text-[13.5px] leading-relaxed text-muted-foreground">{L('غيّر كلمة المرور من هنا، دون بريد ودون رمز. تُحفظ لحسابك فورًا وتعمل في زورديا وMy Zord.', 'Change your password here, with no e-mail and no code. It applies at once, in Zordia and in My Zord.')}</p>
+          <p className="text-[13.5px] leading-relaxed text-muted-foreground">{L('غيّر كلمة المرور من هنا، دون بريد ودون رمز. تُحفظ لحسابك في زورديا فورًا.', 'Change your password here, with no e-mail and no code. It applies to your Zordia account at once.')}</p>
           {user ? <>
             <input type="password" value={pw1} onChange={(e) => setPw1(e.target.value)} autoComplete="new-password" dir="ltr" placeholder={L('كلمة المرور الجديدة', 'New password')} aria-label={L('كلمة المرور الجديدة', 'New password')} className={`${field} h-12 w-full`} />
             <input type="password" value={pw2} onChange={(e) => setPw2(e.target.value)} autoComplete="new-password" dir="ltr" placeholder={L('أعد كتابتها', 'Type it again')} aria-label={L('أعد كتابة كلمة المرور', 'Type the password again')} className={`${field} h-12 w-full`} />
@@ -113,7 +124,7 @@ export default function SettingsView({ extra }) {
           </article>))}</div>
       </Sheet>
       <Sheet open={leaving} onClose={() => setLeaving(false)} title={L(`حذف حساب ${net(L)}؟`, `Delete your ${net(L)} account?`)}>
-        <div className="space-y-4 px-5 pb-5"><p className="text-[14px] leading-relaxed text-muted-foreground">{L('تُحذف منشوراتك ومحادثاتك وملفاتك ومتابعوك نهائيًا. حسابك في My Zord ومكتبتك لا يتأثران.', 'Your posts, chats, files and followers are removed for good. Your My Zord account and library stay as they are.')}</p>
+        <div className="space-y-4 px-5 pb-5"><p className="text-[14px] leading-relaxed text-muted-foreground">{L('تُحذف منشوراتك ومحادثاتك وملفاتك ومتابعوك نهائيًا.', 'Your posts, chats, files and followers are removed for good.')}</p>
           <button type="button" disabled={busy} className={`${solid} w-full`} onClick={() => run(async () => { await disablePush().catch(() => {}); await api.leave(me.user_id); forgetMessages(); forgetChats(); forgetPosts(); forgetMine(); navigate('/', { replace: true }); say(L(`حُذف حساب ${net(L)}`, `${net(L)} account deleted`)); })}>{busy ? L('جارٍ الحذف…', 'Deleting…') : L('حذف نهائي', 'Delete for good')}</button></div>
       </Sheet>
     </div>
