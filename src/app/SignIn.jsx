@@ -89,22 +89,37 @@ export default function SignIn() {
           {['in', 'up', 'new'].includes(mode) && <input type="password" required value={password} onChange={(e) => setPassword(e.target.value)} autoComplete={mode === 'in' ? 'current-password' : 'new-password'} dir="ltr" placeholder={L('كلمة المرور', 'Password')} aria-label={L('كلمة المرور', 'Password')} className={`${box} ${side}`} />}
           {captchaConfigured && !['code', 'new'].includes(mode) && <CaptchaField ref={captcha} />}
           {needCheck && !captchaConfigured && !['code', 'new'].includes(mode) && (
-            <div className="space-y-2 rounded-2xl bg-ink/[0.05] p-3 ring-1 ring-inset ring-line">
-              <p className="text-[13px] font-bold">{L('تحقق أمني مطلوب من الخادم', 'The server wants a security check')}</p>
+            <div className="space-y-2.5 rounded-2xl bg-ink/[0.05] p-3 ring-1 ring-inset ring-line">
+              <p className="text-[13px] font-bold">{L('الخادم يطلب تحققًا أمنيًا للدخول بالبريد', 'The server wants a security check for e-mail sign-in')}</p>
               <p className="text-[12.5px] leading-relaxed text-muted-foreground">
-                {L('الصق مفتاح الموقع العام هنا مرة واحدة. تجده في لوحة Turnstile أو hCaptcha، ويجب أن يكون مُنشأً لهذا العنوان. المفتاح عام ويمكن نشره.',
-                  'Paste the public site key once. It is in the Turnstile or hCaptcha dashboard, and must be created for this address. A site key is public.')}
+                {L('هذا منع بوتات مفعّل في الخادم، فلا يمكن تجاوزه من التطبيق. الدخول بـGoogle أو GitHub لا يمرّ به:',
+                  'That is bot protection on the server, so the app cannot bypass it. Google and GitHub sign-in do not go through it:')}
               </p>
-              <div className="flex gap-2">
-                <select value={checkProvider} onChange={(e) => setCheckProvider(e.target.value)} aria-label={L('نوع التحقق', 'Check type')} className={`${field} h-11`}>
-                  <option value="turnstile">Turnstile</option>
-                  <option value="hcaptcha">hCaptcha</option>
-                </select>
-                <input value={checkKey} onChange={(e) => setCheckKey(e.target.value)} dir="ltr" placeholder="0x4AAAAAAA…" aria-label={L('مفتاح الموقع', 'Site key')} className={`${field} h-11 min-w-0 flex-1`} />
-              </div>
-              <button type="button" onClick={() => { if (account.captchaKey(checkKey.trim(), checkProvider)) location.reload(); }} disabled={!checkKey.trim()} className={`${solid} h-11 w-full !rounded-xl text-[13.5px]`}>
-                {L('احفظ وأعد المحاولة', 'Save and try again')}
-              </button>
+              {prov.google && (
+                <button type="button" onClick={() => account.google().catch((e) => setError(e.message))} className={`${solid} flex h-[50px] w-full items-center justify-center gap-2 !rounded-xl text-[14px]`}>
+                  <GoogleIcon className="h-5 w-5" />{L('المتابعة بحساب Google', 'Continue with Google')}
+                </button>
+              )}
+              {prov.github && (
+                <button type="button" onClick={() => account.github().catch((e) => setError(e.message))} className={`${plain} flex h-[50px] w-full items-center justify-center gap-2 !rounded-xl text-[14px]`}>
+                  <Github className="h-5 w-5" />{L('المتابعة بحساب GitHub', 'Continue with GitHub')}
+                </button>
+              )}
+              <details className="pt-1">
+                <summary className="min-h-9 cursor-pointer text-[12.5px] font-bold text-muted-foreground">{L('أو أضف مفتاح التحقق للدخول بالبريد', 'Or add the check key to use e-mail')}</summary>
+                <div className="mt-2 space-y-2">
+                  <div className="flex gap-2">
+                    <select value={checkProvider} onChange={(e) => setCheckProvider(e.target.value)} aria-label={L('نوع التحقق', 'Check type')} className={`${field} h-11`}>
+                      <option value="turnstile">Turnstile</option>
+                      <option value="hcaptcha">hCaptcha</option>
+                    </select>
+                    <input value={checkKey} onChange={(e) => setCheckKey(e.target.value)} dir="ltr" placeholder="0x4AAAAAAA…" aria-label={L('مفتاح الموقع', 'Site key')} className={`${field} h-11 min-w-0 flex-1`} />
+                  </div>
+                  <button type="button" onClick={() => { if (account.captchaKey(checkKey.trim(), checkProvider)) location.reload(); }} disabled={!checkKey.trim()} className={`${plain} h-11 w-full !rounded-xl text-[13px]`}>
+                    {L('احفظ وأعد المحاولة', 'Save and try again')}
+                  </button>
+                </div>
+              </details>
             </div>
           )}
           {error && <p role="alert" className="text-[13.5px] font-semibold text-danger">{error}</p>}
