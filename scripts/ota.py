@@ -26,9 +26,12 @@ def digest(path):
     return sha.hexdigest()
 
 
+SKIP = ('.apk', '.zip')
+
+
 def files(root):
     for path in sorted(root.rglob('*')):
-        if path.is_file():
+        if path.is_file() and not path.name.lower().endswith(SKIP):
             yield path, path.relative_to(root).as_posix()
 
 
