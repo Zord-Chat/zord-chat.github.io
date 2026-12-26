@@ -3,11 +3,22 @@
   <head>
     <script type="module" crossorigin src="/assets/site/assets/polyfills-Y7DlTKJ9.js"></script>
 
+
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Zordia</title>
     <meta name="description" content="محادثات ومكالمات وقصص وريلز مع أصدقائك" />
     <meta name="theme-color" content="#000000" />
+    <script>
+      /* Paint the chosen theme before the first frame, so a dark reader never sees white. */
+      try {
+        var saved = localStorage.getItem('zc_theme');
+        var dark = saved === 'dark' || (saved !== 'light' && !window.matchMedia('(prefers-color-scheme: light)').matches);
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+        document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+        if (!dark) document.querySelector('meta[name="theme-color"]').setAttribute('content', '#f7f6f8');
+      } catch (e) { /* first visit, or storage blocked */ }
+    </script>
     <script>
       try { if (localStorage.getItem('zc_lang') === 'en') { document.documentElement.lang = 'en'; document.documentElement.dir = 'ltr'; } } catch (e) { /* Arabic */ }
     </script>
@@ -17,11 +28,11 @@
       } catch (e) { /* ignore */ }
     </script>
     <style>html{background:#000}</style>
-    <link rel="icon" type="image/svg+xml" href="/assets/site/assets/icon-D_qRJOAo.svg" />
-    <link rel="icon" type="image/png" sizes="192x192" href="/assets/site/assets/icon-192-CDMemMbQ.png" />
-    <link rel="icon" type="image/png" sizes="512x512" href="/assets/site/assets/icon-512-Dmy4nICJ.png" />
-    <link rel="apple-touch-icon" href="/assets/site/assets/icon-180-CjZXZkJ8.png" />
-    <link rel="manifest" href="https://zord-chat.github.io/assets/site/manifest.webmanifest"  />
+    <link rel="icon" type="image/svg+xml" href="https://zord-chat.github.io/icon.svg" />
+    <link rel="icon" type="image/png" sizes="192x192" href="https://zord-chat.github.io/icon-192.png" />
+    <link rel="icon" type="image/png" sizes="512x512" href="https://zord-chat.github.io/icon-512.png" />
+    <link rel="apple-touch-icon" href="https://zord-chat.github.io/icon-180.png" />
+    <link rel="manifest" href="https://zord-chat.github.io/manifest.webmanifest"  />
     <link rel="preconnect" href="https://pamtctbuenukkoratfch.supabase.co" crossorigin />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -30,10 +41,10 @@
     <meta property="og:type" content="website" />
     <meta property="og:title" content="Zordia" />
     <meta property="og:description" content="محادثات ومكالمات وقصص وريلز مع أصدقائك" />
-    <meta property="og:url" content="https://zord-chat.github.io/assets/site/" />
-    <meta property="og:image" content="https://zord-chat.github.io/assets/site/icon-512.png" />
-    <script type="module" crossorigin src="/assets/site/assets/index-CVc57bkO.js"></script>
-    <link rel="stylesheet" crossorigin href="/assets/site/assets/index-CaTIndjK.css">
+    <meta property="og:url" content="https://zord-chat.github.io/" />
+    <meta property="og:image" content="https://zord-chat.github.io/icon-512.png" />
+    <script type="module" crossorigin src="/assets/site/assets/index-Cwr9g8gx.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/site/assets/index-Ci7XPSfX.css">
     <script type="module">import.meta.url;import("_").catch(()=>1);(async function*(){})().next();if(location.protocol!="file:"){window.__vite_is_modern_browser=true}</script>
     <script type="module">!function(){if(window.__vite_is_modern_browser===true)return;console.warn("vite: loading legacy chunks, syntax error above and the same error below should be ignored");var e=document.getElementById("vite-legacy-polyfill");if(!e||"SCRIPT"!=e.tagName)for(var t=document.getElementsByTagName("script"),n=t.length;n--;){if(t[n].id=='vite-legacy-polyfill'){e=t[n];break}}var s=document.createElement("script");s.src=e.src,s.onload=function(){!function(){var e=document.getElementById('vite-legacy-entry');if(!e||"SCRIPT"!=e.tagName)for(var t=document.getElementsByTagName("script"),n=t.length;n--;){if(t[n].id=='vite-legacy-entry'){e=t[n];break}}System.import(e.getAttribute('data-src'))}()},document.body.appendChild(s)}();</script>
   </head>
@@ -75,7 +86,7 @@
         </style>
         <div class="wrap">
           <header class="brand">
-            <img src="/assets/site/assets/icon-192-CDMemMbQ.png" alt="شعار Zordia" width="64" height="64" />
+            <img src="https://zord-chat.github.io/icon-192.png" alt="شعار Zordia" width="64" height="64" />
             <div>
               <h1>Zordia — محادثات ومكالمات وقصص وريلز</h1>
               <p class="tag">شبكة تواصل عربية مع أصدقائك، بنفس حساب My Zord.</p>
@@ -204,6 +215,6 @@
     </script>
     <script nomodule>!function(){var e=document,t=e.createElement("script");if(!("noModule"in t)&&"onbeforeload"in t){var n=!1;e.addEventListener("beforeload",(function(e){if(e.target===t)n=!0;else if(!e.target.hasAttribute("nomodule")||!n)return;e.preventDefault()}),!0),t.type="module",t.src=".",e.head.appendChild(t),t.remove()}}();</script>
     <script nomodule crossorigin id="vite-legacy-polyfill" src="/assets/site/assets/polyfills-legacy-DEfVYoSI.js"></script>
-    <script nomodule crossorigin id="vite-legacy-entry" data-src="/assets/site/assets/index-legacy-DAj_TShT.js">!function(){var e=document.getElementById('vite-legacy-entry');if(!e||"SCRIPT"!=e.tagName)for(var t=document.getElementsByTagName("script"),n=t.length;n--;){if(t[n].id=='vite-legacy-entry'){e=t[n];break}}System.import(e.getAttribute('data-src'))}()</script>
+    <script nomodule crossorigin id="vite-legacy-entry" data-src="/assets/site/assets/index-legacy-DzNa_JMZ.js">!function(){var e=document.getElementById('vite-legacy-entry');if(!e||"SCRIPT"!=e.tagName)for(var t=document.getElementsByTagName("script"),n=t.length;n--;){if(t[n].id=='vite-legacy-entry'){e=t[n];break}}System.import(e.getAttribute('data-src'))}()</script>
   </body>
 </html>

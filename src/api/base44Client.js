@@ -2,7 +2,6 @@
 // uses, which is what keeps the two in step. The file keeps the name the
 // shared pages import.
 import { createClient } from '@supabase/supabase-js';
-import brand from '@/lib/social/brand.json';
 
 const URL_ = import.meta.env.VITE_SUPABASE_URL;
 const KEY = import.meta.env.VITE_SUPABASE_ANON_KEY;

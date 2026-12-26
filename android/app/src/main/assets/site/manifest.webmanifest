@@ -1,10 +1,10 @@
 {
-  "id": "/assets/site/",
+  "id": "/",
   "name": "Zordia",
   "short_name": "Zordia",
   "description": "محادثات ومكالمات وقصص وريلز مع أصدقائك",
-  "start_url": "/assets/site/",
-  "scope": "/assets/site/",
+  "start_url": "/",
+  "scope": "/",
   "display": "standalone",
   "orientation": "any",
   "background_color": "#000000",
@@ -37,11 +37,11 @@
   "shortcuts": [
     {
       "name": "ابحث عن أصدقاء",
-      "url": "/assets/site/people"
+      "url": "/people"
     },
     {
       "name": "ريلز",
-      "url": "/assets/site/reels"
+      "url": "/reels"
     }
   ]
 }

@@ -47,6 +47,7 @@ export default function Chat({ id, split }) {
   const [photo, setPhoto] = useState(null);
   const [confirm, setConfirm] = useState(false);
   const [people, setPeople] = useState(null); // of a group, by id
+  const [unread] = useState(() => chats?.find((c) => c.id === id)?.unread || 0); // waiting when it was opened
   const [group, setGroup] = useState(false);
   const [run] = useTry();
   const line = useRef(null);
@@ -179,6 +180,14 @@ export default function Chat({ id, split }) {
   };
   const rows = useMemo(() => layoutMessages(messages || []).reverse(), [messages]);
   const byId = useMemo(() => new Map((messages || []).map((m) => [m.id, m])), [messages]);
+  const firstUnread = useMemo(() => {
+    if (!unread || !messages?.length) return null;
+    return messages[Math.max(0, messages.length - unread)]?.id || null;
+  }, [unread, messages]);
+  useEffect(() => {
+    if (!firstUnread) return;
+    document.getElementById(`m-${firstUnread}`)?.scrollIntoView({ block: 'center' });
+  }, [firstUnread]);
   const lastRead = useMemo(() => rows.find(({ m }) => m.sender_id === myId && !m.local && m.kind !== 'call' && readAt && m.created_at <= readAt)?.m.id, [rows, readAt, myId]);
 
   if (missing) return <Empty title={L('هذه المحادثة لم تعد موجودة', 'This chat is gone')}><Link to={at()} className={solid}>{L('كل المحادثات', 'All chats')}</Link></Empty>;
@@ -217,6 +226,7 @@ export default function Chat({ id, split }) {
             {newDay && <p className="py-4 text-center text-[12px] font-bold text-muted-foreground">{dayName(m.created_at, L)}</p>}
             <Bubble m={m} mine={m.sender_id === myId} quoted={m.reply_to ? byId.get(m.reply_to) || {} : null} myId={myId} other={other} people={isGroup ? people : null} joined={joined} L={L} fresh={m.created_at > opened} onQuote={jump} onReact={chat.status === 'open' && !chat.blocked ? (e) => react(m, e) : null} onReply={chat.status === 'open' && !chat.blocked ? () => answer(m) : null} onMenu={() => setMenu(m)} onPhoto={setPhoto} onCall={chat.friend ? start : null} />
             {lastRead === m.id && <p className="mt-0.5 flex justify-end gap-1 pe-1 text-[11.5px] text-muted-foreground"><CheckCheck size={14} className="text-primary" />{L('قُرئت', 'Read')}</p>}
+            {firstUnread === m.id && <p role="separator" aria-label={L('رسائل جديدة', 'New messages')} className="my-3.5 flex items-center gap-2.5 px-1 text-[11.5px] font-black text-primary"><span className="h-px flex-1 bg-primary/35" />{L('رسائل جديدة', 'New messages')}<span className="h-px flex-1 bg-primary/35" /></p>}
           </div>
         ))}
         {!older && chat.ttl_hours && <p className="pb-2 text-center text-[12px] text-muted-foreground">{L('الرسائل هنا تختفي بعد مدة', 'Messages here disappear after a while')}</p>}
@@ -405,20 +415,28 @@ function SharedPost({ id, L }) {
   );
 }
 
-const drafts = new Map();
+const drafts = new Map(); // this visit
+const draftKey = (chat) => `zc_draft_${chat}`;
+const readDraft = (chat) => { try { return localStorage.getItem(draftKey(chat)) || ''; } catch { return ''; } };
+const keepDraft = (chat, text) => { try { (text.trim() ? localStorage.setItem : localStorage.removeItem)(draftKey(chat), text); } catch { /* full or blocked */ } };
 function Composer({ chat, editing, onDropEdit, textOnly, reply, replyName, onDropReply, onType, onText, onFiles, onSound }) {
   const L = useText();
-  const [text, setText] = useState(() => editing?.body || drafts.get(chat) || '');
+  const [text, setText] = useState(() => editing?.body || drafts.get(chat) || readDraft(chat));
   const [rec, setRec] = useState(null); // { secs, level }
   const recorder = useRef(null);
   const area = useRef(null);
   const files = useRef(null);
   const [run, busy] = useTry();
-  useEffect(() => { if (!editing) drafts.set(chat, text); }, [chat, text, editing]);
+  useEffect(() => {
+    if (editing) return undefined;
+    drafts.set(chat, text);
+    const t = setTimeout(() => keepDraft(chat, text), 350); // a reload keeps what was half written
+    return () => clearTimeout(t);
+  }, [chat, text, editing]);
   useEffect(() => { if (editing) { const el = area.current; el?.focus(); el?.setSelectionRange(el.value.length, el.value.length); } }, [editing]);
   useEffect(() => () => recorder.current?.cancel(), []);
   useLayoutEffect(() => { const el = area.current; if (el) { el.style.height = '0'; el.style.height = `${Math.min(140, el.scrollHeight + 2)}px`; } }, [text, rec]);
-  const submit = () => { const body = text.trim(); if (!body) return; if (!editing) drafts.delete(chat); onText(body.slice(0, 4000)); setText(''); area.current?.focus(); };
+  const submit = () => { const body = text.trim(); if (!body) return; if (!editing) { drafts.delete(chat); keepDraft(chat, ''); } onText(body.slice(0, 4000)); setText(''); area.current?.focus(); };
   const start = () => run(async () => { recorder.current = await recordVoice((secs, level) => { setRec({ secs, level }); if (secs >= 300) finish(); }); setRec({ secs: 0, level: 0 }); });
   const finish = async () => { const r = recorder.current; if (!r) return; recorder.current = null; const sound = await r.finish(); setRec(null); if (sound.dur >= 0.6) onSound(sound); };
   const cancel = () => { recorder.current?.cancel(); recorder.current = null; setRec(null); };

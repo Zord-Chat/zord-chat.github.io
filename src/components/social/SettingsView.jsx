@@ -5,6 +5,7 @@ import { forgetMine, patchMine, useMine } from '@/lib/social/me';
 import { APP, STANDALONE, net } from '@/lib/social/base';
 import { account, base44 } from '@/api/base44Client';
 import { useLang } from '@/lib/i18n';
+import { setTheme, useTheme } from '@/lib/theme';
 import { fileSize } from '@/lib/social/format';
 import { disablePush, enablePush, pushOn, pushSupported } from '@/lib/social/push';
 import { useAdminAccess } from '@/hooks/useAdminAccess';
@@ -13,7 +14,7 @@ import { isSiteManager } from '@/lib/adminAccess';
 import { forgetMessages } from './Chat';
 import { forgetChats } from './Chats';
 import { forgetPosts } from './Posts';
-import { Avatar, Busy, Empty, PersonRow, Sheet, field, plain, say, solid, useText, useTry } from './ui';
+import { Avatar, Busy, Empty, Group, PersonRow, Sheet, field, plain, say, solid, useText, useTry } from './ui';
 
 /** `extra` holds the host app's own settings, such as its look. */
 export default function SettingsView({ extra }) {
@@ -23,6 +24,7 @@ export default function SettingsView({ extra }) {
   const { setLang } = useLang();
   const navigate = useNavigate();
   const [run, busy] = useTry();
+  const theme = useTheme();
   const [name, setName] = useState(me.display_name);
   const [bio, setBio] = useState(me.bio);
   const [push, setPush] = useState(pushOn);
@@ -52,6 +54,11 @@ export default function SettingsView({ extra }) {
         <label className="block"><span className="mb-1.5 block text-[13px] font-bold">{L('نبذة', 'Bio')}</span><textarea value={bio} onChange={(e) => setBio(e.target.value)} maxLength={160} rows={2} dir="auto" className={`${field} resize-none py-3`} /></label>
         <button type="button" disabled={!changed || busy} className={solid} onClick={() => profile({ display_name: name.trim(), bio: bio.trim() }, L('حُفظ', 'Saved'))}>{L('حفظ', 'Save')}</button>
       </section>
+      <Group title={L('المظهر', 'Appearance')}>
+        <Choice title={L('الوضع', 'Theme')} value={theme} onChange={setTheme}
+          options={[['system', L('حسب الجهاز', 'Match device')], ['dark', L('داكن', 'Dark')], ['light', L('فاتح', 'Light')]]}
+          note={L('يُحفظ على هذا الجهاز ويتبع إعداد الجهاز إن اخترت ذلك', 'Kept on this device, and follows the device when you ask it to')} />
+      </Group>
       <Group title={L('الخصوصية', 'Privacy')}>
         <Switch on={me.is_private} onChange={(v) => profile({ is_private: v })} title={L('حساب خاص', 'Private account')} note={L('يرى منشوراتك من تقبل متابعته فقط', 'Only followers you accept see your posts')} />
         <Choice title={L('من يراسلني', 'Who can message me')} value={s.dm_from} onChange={(v) => setting({ dm_from: v })} options={[['everyone', L('الجميع', 'Everyone')], ['friends', L('الأصدقاء', 'Friends')], ['none', L('لا أحد', 'Nobody')]]} note={L('من ليس صديقك يرسل طلبًا واحدًا أولًا', 'People who are not friends send one request first')} />
@@ -138,7 +145,6 @@ async function square(file) {
   canvas.getContext('2d').drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, 384, 384);
   return new Promise((resolve) => { canvas.toBlob(resolve, 'image/webp', 0.86); });
 }
-export const Group = ({ title, children }) => <section><h2 className="mb-1 text-[17px] font-black">{title}</h2><div className="divide-y divide-ink/[0.09]">{children}</div></section>;
 function Snapshot({ data }) {
   const text = data?.body;
   return text ? <blockquote dir="auto" className="mt-2 border-s-2 border-ink/25 ps-3 text-start text-[13.5px] text-muted-foreground">{text}</blockquote> : null;

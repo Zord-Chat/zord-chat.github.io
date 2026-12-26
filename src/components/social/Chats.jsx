@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 import { at } from '@/lib/social/base';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { MessageCircle, UserPlus, Users } from 'lucide-react';
+import { MessageCircle, Search, UserPlus, Users, X } from 'lucide-react';
 import * as api from '@/lib/social/api';
 import { useLive } from '@/lib/social/live';
 import { useMine } from '@/lib/social/me';
@@ -32,6 +32,7 @@ export default function Chats({ active }) {
   const L = useText();
   const me = useMine();
   const chats = useChats();
+  const [q, setQ] = useState('');
   const [failed, setFailed] = useState(false);
   const load = useCallback(() => { loadChats().then(() => setFailed(false), () => setFailed(true)); }, []);
   useEffect(load, [load]);
@@ -47,8 +48,11 @@ export default function Chats({ active }) {
       </Empty>
     );
   }
-  const asks = chats.filter((c) => c.status === 'request' && !c.mine);
-  const rest = chats.filter((c) => !asks.includes(c));
+  const needle = q.trim().toLowerCase();
+  const match = (c) => !needle || `${c.other.display_name} ${c.other.handle || ''}`.toLowerCase().includes(needle);
+  const asking = chats.filter((c) => c.status === 'request' && !c.mine);
+  const asks = asking.filter(match);
+  const rest = chats.filter((c) => !asking.includes(c)).filter(match);
   const row = (c, i) => (
     <motion.li key={c.id} layout="position" initial={first ? { opacity: 0, y: 22 } : false} animate={{ opacity: 1, y: 0 }} transition={{ type: 'spring', stiffness: 380, damping: 34, delay: first ? Math.min(i, 9) * 0.035 : 0 }}>
       <Link to={at(`/chat/${c.id}`)} replace={!!active} aria-current={active === c.id ? 'page' : undefined} className={`flex min-h-[72px] items-center gap-3 rounded-2xl px-2 py-2 ${active === c.id ? 'bg-ink/[0.1]' : 'hover:bg-ink/[0.05] active:bg-ink/[0.08]'}`}>
@@ -68,6 +72,13 @@ export default function Chats({ active }) {
   );
   return (
     <>
+      <label className="mb-3 flex items-center gap-2 rounded-full bg-ink/[0.06] px-3.5">
+        <Search size={17} className="shrink-0 text-ink/45" aria-hidden="true" />
+        <input value={q} onChange={(e) => setQ(e.target.value)} type="search" enterKeyHint="search" dir="auto" placeholder={L('ابحث في المحادثات', 'Search chats')} aria-label={L('ابحث في المحادثات', 'Search chats')}
+          className="h-11 min-w-0 flex-1 bg-transparent text-[14.5px] text-foreground outline-none placeholder:text-muted-foreground" />
+        {q && <button type="button" onClick={() => setQ('')} aria-label={L('مسح البحث', 'Clear search')} className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-ink/50 hover:bg-ink/[0.08]"><X size={16} /></button>}
+      </label>
+      {needle && !asks.length && !rest.length && <Empty Icon={Search} title={L('لا نتيجة بهذا الاسم', 'No chat by that name')} note={L('جرّب جزءًا من الاسم أو المعرّف.', 'Try part of the name or the handle.')} />}
       {asks.length > 0 && <section className="mb-4"><h2 className="mb-1 px-2 text-[13px] font-black text-primary">{L('طلبات مراسلة', 'Message requests')}</h2><ul>{asks.map(row)}</ul></section>}
       <ul>{rest.map(row)}</ul>
       <button type="button" onClick={() => setGrouping(true)} className="mt-1 flex min-h-[60px] w-full items-center gap-3 rounded-2xl px-2 text-start text-[14.5px] font-bold text-muted-foreground hover:bg-ink/[0.05]"><span className="grid h-[52px] w-[52px] place-items-center rounded-full bg-ink/[0.07]"><Users size={21} /></span>{L('مجموعة جديدة', 'New group')}</button>

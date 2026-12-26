@@ -5,7 +5,7 @@ import { Download } from 'lucide-react';
 import { AuthProvider, useAuth } from '@/lib/AuthContext';
 import { Toaster } from '@/components/ui/toaster';
 import SocialHost from '@/components/social/SocialHost';
-import { Group } from '@/components/social/SettingsView';
+import { Group } from '@/components/social/ui';
 import { plain, useText } from '@/components/social/ui';
 import Social from '@/pages/Social';
 import Mark from './Mark';
