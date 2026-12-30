@@ -1,1 +1,0 @@
-export const ToastAction = ({ altText, children, ...rest }) => <button type="button" aria-label={altText} className="min-h-11 shrink-0 rounded-full bg-primary px-4 text-[13px] font-bold text-primary-foreground" {...rest}>{children}</button>;
